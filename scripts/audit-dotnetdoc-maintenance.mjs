@@ -77,13 +77,13 @@ export function validatePlan(plan) {
 }
 
 /** @lang zh-CN 确认候选在默认源码历史中，其公开文件与已通过验收的原提交内容一致。 @lang en Confirm ancestry and match public package files to the exact source revision already verified. */
-function verifySource(plan) {
+export function verifySource(plan) {
   execFileSync("git", ["merge-base", "--is-ancestor", plan.build.sourceCommit, "HEAD"], { cwd: root, stdio: "ignore" });
   execFileSync("git", ["diff", "--exit-code", plan.build.sourceCommit, "--", "packages", "package-lock.json", "release-plan.json"], { cwd: root, stdio: "ignore" });
 }
 
 /** @lang zh-CN 用来源、文件名、字节长度、双摘要和实际归档内清单核验本批六包。 @lang en Verify the six archives by source, filename, length, both digests and actual packed manifests. */
-function verifyArchives(plan, zip, directory, zipMember) {
+export function verifyArchives(plan, zip, directory, zipMember) {
   const bytes = zipMember(zip, "manifest.json");
   assert.equal(digest(bytes, true), plan.build.manifestIntegrity);
   const manifest = JSON.parse(bytes);

@@ -40,12 +40,13 @@ it("refuses a push, a different workflow, a non-default branch or hosted local m
 });
 
 /** @lang zh-CN 现有 1.0.0 正式流程和候选模式继续走自己的固定发布控制。 @lang en The existing 1.0.0 stable and candidate modes continue to use their own pinned controls. */
-it("uses the trusted workflow only for a read-only maintenance audit", () => {
+it("keeps maintenance audit and publication steps separately gated", () => {
   const workflow = readFileSync(new URL("../.github/workflows/npm-trusted-publish.yml", import.meta.url), "utf8");
-  const [original, maintenance] = workflow.split("\n  maintenance-audit:");
+  const [original, maintenance] = workflow.split("\n  maintenance:");
   assert.match(original, /publish-npm-stable\.yml@dabd25c31ccc8b07e9a6fb18065bc676d99bd6cb/u);
   assert.match(original, /publish-npm-candidate\.yml@92cc4eed219e2f7e846f91f3e6674f4b79233eb8/u);
   assert.match(maintenance, /inputs.operation == 'maintenance-audit'/u);
   assert.match(maintenance, /node scripts\/audit-dotnetdoc-maintenance\.mjs/u);
-  assert.doesNotMatch(workflow, /maintenance-publish|run:\s*npm publish/u);
+  assert.match(maintenance, /if: inputs.operation == 'maintenance-publish'[\s\S]*?node scripts\/publish-dotnetdoc-maintenance\.mjs/u);
+  assert.doesNotMatch(workflow, /run:\s*npm publish/u);
 });

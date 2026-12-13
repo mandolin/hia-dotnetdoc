@@ -2,7 +2,8 @@ name: npm Trusted Publish
 
 on:
   push:
-    branches: [main, release/w-p157-stable-entry]
+    # 中文：原 1.0.0 托管审计仅在其历史分支推送时运行。 English: Only pushes to the historical branch run the archived 1.0.0 audit.
+    branches: [release/w-p157-stable-entry]
     paths: [".github/workflows/npm-trusted-publish.yml"]
   workflow_dispatch:
     inputs:
@@ -14,6 +15,7 @@ on:
         options:
           - stable-audit
           - maintenance-audit
+          - maintenance-publish
           - stable-publish
           - candidate-audit
           - candidate-publish
@@ -32,7 +34,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: npm-trusted-publish-${{ inputs.package_name }}
+  group: npm-trusted-publish-${{ startsWith(inputs.operation, 'maintenance-') && 'dotnetdoc-1.0.1' || inputs.package_name }}
   cancel-in-progress: false
 
 jobs:
@@ -56,12 +58,12 @@ jobs:
       package_name: ${{ inputs.package_name }}
       confirmation: ${{ inputs.confirm_publish }}
 
-  maintenance-audit:
-    # 中文：同一可信工作流执行固定维护批的只读预检。
-    # English: Audit one pinned maintenance batch in the existing trusted workflow.
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.operation == 'maintenance-audit'
+  maintenance:
+    # 中文：维护审计保持只读。正式写入只能从默认分支显式调用。
+    # English: Audit is read-only. Publication requires explicit dispatch from the default branch.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.operation == 'maintenance-audit' || inputs.operation == 'maintenance-publish')
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
       - name: Check out the owner and its frozen maintenance plan
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -80,9 +82,18 @@ jobs:
           node-version: 24.22.1
           package-manager-cache: false
       - name: Test the maintenance audit guards
-        run: node --test test/dotnetdoc-maintenance-audit.test.mjs
+        run: node --test test/dotnetdoc-maintenance-audit.test.mjs test/dotnetdoc-maintenance-publish.test.mjs
       - name: Verify archive, registry state and actual npm OIDC grants
+        if: inputs.operation == 'maintenance-audit'
         env:
           GH_TOKEN: ${{ github.token }}
           DOTNETDOC_PLAN_SHA256: 07fee25216cd59572ceeb5a874e2f96180b7dd6048625aea89a5bdb882b636c0
         run: node scripts/audit-dotnetdoc-maintenance.mjs maintenance-control
+
+      - name: Publish and verify each approved dependency wave
+        if: inputs.operation == 'maintenance-publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOTNETDOC_PLAN_SHA256: 07fee25216cd59572ceeb5a874e2f96180b7dd6048625aea89a5bdb882b636c0
+          DOTNETDOC_CONFIRM_PUBLISH: ${{ inputs.confirm_publish }}
+        run: node scripts/publish-dotnetdoc-maintenance.mjs maintenance-control
