@@ -13,6 +13,7 @@ on:
         default: stable-audit
         options:
           - stable-audit
+          - maintenance-audit
           - stable-publish
           - candidate-audit
           - candidate-publish
@@ -54,3 +55,34 @@ jobs:
       mode: ${{ inputs.operation == 'candidate-audit' && 'audit' || 'publish' }}
       package_name: ${{ inputs.package_name }}
       confirmation: ${{ inputs.confirm_publish }}
+
+  maintenance-audit:
+    # 中文：同一可信工作流执行固定维护批的只读预检。
+    # English: Audit one pinned maintenance batch in the existing trusted workflow.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.operation == 'maintenance-audit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the owner and its frozen maintenance plan
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out the existing shared publishing checks
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: mandolin/HIA-Documentation
+          ref: dabd25c31ccc8b07e9a6fb18065bc676d99bd6cb
+          path: maintenance-control
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.22.1
+          package-manager-cache: false
+      - name: Test the maintenance audit guards
+        run: node --test test/dotnetdoc-maintenance-audit.test.mjs
+      - name: Verify archive, registry state and actual npm OIDC grants
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOTNETDOC_PLAN_SHA256: 07fee25216cd59572ceeb5a874e2f96180b7dd6048625aea89a5bdb882b636c0
+        run: node scripts/audit-dotnetdoc-maintenance.mjs maintenance-control

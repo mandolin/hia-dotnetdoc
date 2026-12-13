@@ -18,3 +18,6 @@
 /packages/dotnetdoc-runner/README.md text eol=lf
 /packages/dotnetdoc-runner/package.json text eol=lf
 /packages/dotnetdoc-runner/src/command-documentation/* text eol=lf
+
+# 中文：维护发行计划的摘要基于固定 LF 字节。 English: Hash the maintenance plan over fixed LF bytes.
+/release/dotnetdoc-1.0.1.json text eol=lf

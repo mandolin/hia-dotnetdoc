@@ -1,0 +1,154 @@
+{
+  "version": "1.0.1",
+  "tag": "latest",
+  "publicationApproved": false,
+  "controlRevision": "dabd25c31ccc8b07e9a6fb18065bc676d99bd6cb",
+  "build": {
+    "repository": "mandolin/hia-dotnetdoc",
+    "sourceCommit": "0d728f55f76ad1b6f81c375b09b5809a1b64eaf9",
+    "buildCommit": "8e3afe04e4804641c10d88078a8e7bbe48b7ca6e",
+    "runId": 49149220987,
+    "artifactId": 16690218634,
+    "artifactSha256": "79f998ac7cfab29fb6e9f0fd17e0d41e30da4ac9408930bd35ad698323ddcd46",
+    "manifestIntegrity": "sha512-l0axZ4PqX2lt/FjcIBsXIMb0ct9J89FjyhhwT1KcB/KXr7fXV4QdibL6Dyrw/u2xuAZiBiHmqQfShMCH5aMzIA==",
+    "workflow": ".github/workflows/dotnetdoc-maintenance-verification.yml",
+    "branch": "codex/wp170-dotnetdoc-maintenance",
+    "name": "dotnetdoc-maintenance-archives",
+    "event": "push"
+  },
+  "waves": [
+    [
+      "@hia-doc/dotnetdoc-spec"
+    ],
+    [
+      "@hia-doc/dotnet-xml-doc-extractor",
+      "@hia-doc/dotnetdoc-adapter"
+    ],
+    [
+      "@hia-doc/dotnet-source-extractor"
+    ],
+    [
+      "@hia-doc/dotnetdoc-runner"
+    ],
+    [
+      "@hia-doc/dotnetdoc-producer"
+    ]
+  ],
+  "packages": [
+    {
+      "name": "@hia-doc/dotnetdoc-spec",
+      "file": "hia-doc-dotnetdoc-spec-1.0.1.tgz",
+      "bytes": 25485,
+      "sha256": "dc2c285a9d3a0018b5c5ccaed0de169d7349afead784d5d473cc565e30c8e258",
+      "integrity": "sha512-+E6uw/cPczrFb5X/rapPafRo5+5SnPG+Gfq028JMAJMgDBBCH/ikHoxRQv1Po7yT6TqJbR0lzK3WaFJaco0bgw==",
+      "directory": "packages/dotnetdoc-spec",
+      "dependencies": {
+        "ajv": "8.20.0"
+      },
+      "baseline": {
+        "name": "@hia-doc/dotnetdoc-spec",
+        "latest": "1.0.0",
+        "next": "1.0.0-rc.2",
+        "latestIntegrity": "sha512-l+IuYyJzLgl7zjGFVUF081z6UHisvWfcC1NOwOCxVOe3eIg+k3f5+qkoUdnmtEMyYB3hGdknoXpPsoJFVBFxOg==",
+        "nextIntegrity": "sha512-kpKVQgaIs/Iu4BAr5K/7m/73SLaWq+NwXNSGxTFaZj7XshiJtsEBOmxzI9D92T+eAmMnTVgoir3GT8Bpbz/jSA=="
+      }
+    },
+    {
+      "name": "@hia-doc/dotnet-xml-doc-extractor",
+      "file": "hia-doc-dotnet-xml-doc-extractor-1.0.1.tgz",
+      "bytes": 10797,
+      "sha256": "d107a435b69058cd75dfdf8ebf11a63247cc2fc6db86369fd9f82d9d9796031c",
+      "integrity": "sha512-aG43+4p/BIbEEnt3n5GBDp02HLVovgetjqGCWsyulNp8J1bZX+8/6iDoxMD9h9cboySR/xcdqO77DfUlPjpo2w==",
+      "directory": "packages/dotnet-xml-doc-extractor",
+      "dependencies": {
+        "@hia-doc/dotnetdoc-spec": "1.0.1",
+        "fast-xml-parser": "5.12.1"
+      },
+      "baseline": {
+        "name": "@hia-doc/dotnet-xml-doc-extractor",
+        "latest": "1.0.0",
+        "next": "1.0.0-rc.2",
+        "latestIntegrity": "sha512-c4bci8qYGFIrQL6AlWPSq+2w6Cj97LNtcqRD5PFgVd1/i0jYbt7na/LDQJSrh0+fcSsWRda6xQjKIb2/ljvK1A==",
+        "nextIntegrity": "sha512-AHObFMgNADxJv/fUQZ4GVTcC/IXeyDUD6z3kUHN1c7TUjatPxNJx0zaaFLDSwVoFDzjOzExRAFI/ImNhIBnLDA=="
+      }
+    },
+    {
+      "name": "@hia-doc/dotnetdoc-adapter",
+      "file": "hia-doc-dotnetdoc-adapter-1.0.1.tgz",
+      "bytes": 20250,
+      "sha256": "2d4cf03188a26032f12f7ae3327e14b4c6e26510971340a09bba85f3c243bdde",
+      "integrity": "sha512-u6V5Ju8fWH3Q4Zc1FstuHD88wAhjXq7e0+TGeOlQ+uAXedFD0fUMOqnDPIIO5v32M43n2Awh4aJ4flaiyQtuYg==",
+      "directory": "packages/dotnetdoc-adapter",
+      "dependencies": {
+        "@hia-doc/dotnetdoc-spec": "1.0.1"
+      },
+      "baseline": {
+        "name": "@hia-doc/dotnetdoc-adapter",
+        "latest": "1.0.0",
+        "next": "1.0.0-rc.2",
+        "latestIntegrity": "sha512-lCf5g6VskpO6GxC60JBK3WJYKFOEx79vs47JlRUl9Ct03mgxIg25RWs8wiO9VWkzLL3ZogjgY0+IHovmQNNecw==",
+        "nextIntegrity": "sha512-5vwH8WpAWSxwKwx3/DuKyWfdzNtS3Aa9i3J3JnwNylFRqHzkKj9mwNqHhYW3uybyZZ8injn7gslMwmCB3jv9Sw=="
+      }
+    },
+    {
+      "name": "@hia-doc/dotnet-source-extractor",
+      "file": "hia-doc-dotnet-source-extractor-1.0.1.tgz",
+      "bytes": 48163,
+      "sha256": "3308dfd6a0f021e88efb41f480fdfd30edb44477933a4d3b9d7ed68f42d09288",
+      "integrity": "sha512-3cbG6Y8S0KmymdMhAJoG2vrYIBD3XlIikomFrCc+EFneCVsBdZw72nZ0k5ibjtYRSBkl44mvNHOxQd1EIwcp5Q==",
+      "directory": "packages/dotnet-source-extractor",
+      "dependencies": {
+        "@hia-doc/dotnet-xml-doc-extractor": "1.0.1",
+        "@hia-doc/dotnetdoc-spec": "1.0.1",
+        "fast-xml-parser": "5.12.1"
+      },
+      "baseline": {
+        "name": "@hia-doc/dotnet-source-extractor",
+        "latest": "1.0.0",
+        "next": "1.0.0-rc.2",
+        "latestIntegrity": "sha512-o2A5nKrYaR6UDhRH44VKaK28j6CIM4R1nMS4EXFU76qX7+OrBWwxeo+sVqicKgLDa7FzE45/zlvsKCicJimEGA==",
+        "nextIntegrity": "sha512-8uFblR9Cji2KGq2pP9l7NPQFvbKgdrXhoG43kVn7Hfxfl9usvXu+RTmhPRa7AjNT+5A7OaYovp98838Qr1tn9A=="
+      }
+    },
+    {
+      "name": "@hia-doc/dotnetdoc-runner",
+      "file": "hia-doc-dotnetdoc-runner-1.0.1.tgz",
+      "bytes": 79878,
+      "sha256": "77a1af5a6c884388d2fcf072f9726a16d3607323ec8d0b1e23b3b3b53c142d9f",
+      "integrity": "sha512-uIBm0zXkvNYjUUVB26Qw2ALH+LlLBdUlarjmGEZKJ32fugl/yPbJUnXjAaMSUncqreY2plzjOHarysnN9av+vw==",
+      "directory": "packages/dotnetdoc-runner",
+      "dependencies": {
+        "@hia-doc/dotnet-source-extractor": "1.0.1",
+        "@hia-doc/dotnet-xml-doc-extractor": "1.0.1",
+        "@hia-doc/dotnetdoc-adapter": "1.0.1",
+        "@hia-doc/dotnetdoc-spec": "1.0.1",
+        "ajv": "8.20.0"
+      },
+      "baseline": {
+        "name": "@hia-doc/dotnetdoc-runner",
+        "latest": "1.0.0",
+        "next": "1.0.0-rc.2",
+        "latestIntegrity": "sha512-6DRgQfbiyqHUZO489brgniQQYbqZ5xpcoeAqd2ujJOR9yhnIEjnq7qBoqniXC269oXq3oT39+kIu9+w/IQh6zg==",
+        "nextIntegrity": "sha512-WvEaJcQF7nNGtUt/hX5SbK5VeXJkGaEAKz2gyw7Bdp/02+8BYiDQOJ0WPt3dSj5Zr22R1SURJ9eVy85ofKMZew=="
+      }
+    },
+    {
+      "name": "@hia-doc/dotnetdoc-producer",
+      "file": "hia-doc-dotnetdoc-producer-1.0.1.tgz",
+      "bytes": 6380,
+      "sha256": "a5d5235358586c0b8828f2e10e85344d145b62e858f5263dc88d310f84111da2",
+      "integrity": "sha512-qkha0Oc/oHZfn1xvT0RAW//VKwODf+kPpwX3qrYEeOEda81/rKLSwXrXegw0/Pp0enZbnWXW4gaFSQr6Vn39Kg==",
+      "directory": "packages/dotnetdoc-producer",
+      "dependencies": {
+        "@hia-doc/dotnetdoc-runner": "1.0.1"
+      },
+      "baseline": {
+        "name": "@hia-doc/dotnetdoc-producer",
+        "latest": "1.0.0",
+        "next": "1.0.0-rc.2",
+        "latestIntegrity": "sha512-UMcR2YZCf/r6NGDPXBm5Ql8zTlReDPgQxppnddAiUN0oBaPNYhf+/VShwzUaLtSRw9/KJjpbyWxT72OBchAUHw==",
+        "nextIntegrity": "sha512-RZIyrzm5tp9Rqc3cjS15PZwhv4A2tsg6mTZWIE+WkrrpynCJhpIUW4uTMOI4v0CQ1U/qfJJAye5PZM/lfIYxXQ=="
+      }
+    }
+  ]
+}
