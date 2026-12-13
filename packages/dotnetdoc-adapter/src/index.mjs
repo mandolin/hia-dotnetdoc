@@ -12,6 +12,7 @@ import {
   isDotnetDocMemberExtractionContract
 } from "@hia-doc/dotnetdoc-spec";
 import { createDotnetMemberSignature } from "./signature.mjs";
+import { projectInheritedSummaries } from "./inherited-summary.mjs";
 
 const HIA_CORE_SCHEMA_VERSION = "0.2.0";
 const HIA_TEXT_I18N_MODEL = "hia-text-i18n";
@@ -34,7 +35,8 @@ export function dotnetXmlDocsToHiaDocument(artifact, options = {}) {
   assertDotnetXmlDocArtifact(artifact);
   const title = options.title ?? `${artifact.assembly?.name ?? "DotNet"} API`;
   const semanticContext = createXmlMemberSemanticContext(artifact);
-  const symbols = artifact.members.map((member) => mapMemberToSymbol(member, semanticContext));
+  const inherited = projectInheritedSummaries(artifact);
+  const symbols = inherited.members.map((member) => mapMemberToSymbol(member, semanticContext));
   const defaultLocale = options.defaultLocale || artifact.defaultLocale || "en";
 
   return {
@@ -52,7 +54,7 @@ export function dotnetXmlDocsToHiaDocument(artifact, options = {}) {
       }
     ],
     symbols,
-    diagnostics: artifact.diagnostics ?? [],
+    diagnostics: inherited.diagnostics,
     metadata: {
       sourceContract: artifact.contract,
       sourceContractVersion: artifact.contractVersion,
@@ -312,6 +314,7 @@ function mapMemberToSymbol(member, semanticContext) {
     metadata: {
       dotnetdoc: {
         memberName: member.memberName,
+        ...(member.summaryInheritance ? { summaryInheritance: member.summaryInheritance } : {}),
         ...(semanticContext.documentationSource ? { documentationSource: semanticContext.documentationSource } : {}),
         signature: { source: signature.source, missingInformation: signature.missingInformation },
         remarks: member.remarks,
@@ -396,9 +399,11 @@ function createXmlMemberSemantic(member, context) {
     displayName: member.name
   };
 
+  // <lang><zh-CN>继承候选仅用于解析，不是已使用的摘要出处。HIA 只从实际投影记录继承出处。</zh-CN><en>An inheritance candidate is resolution input, not effective provenance. HIA records the origin only after a successful projection.</en></lang>
+  const { summaryInheritanceTarget: _candidate, ...publicSemantic } = member.semantic ?? {};
   return {
     ...derived,
-    ...(member.semantic ?? {})
+    ...publicSemantic
   };
 }
 

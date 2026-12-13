@@ -89,7 +89,7 @@ MSBuild workspace or building the input project. The ASP.NET endpoint extractor 
 Web Forms file-system surfaces and common ASP.NET Core route declarations, but
 does not yet perform full project compilation, endpoint discovery through the
 runtime pipeline, route constraint expansion or OpenAPI generation. Full
-MSBuild project-load semantics, inherited docs, DocFX, SHFB project import and
+MSBuild project-load semantics, unrestricted inherited documentation, DocFX, SHFB project import and
 richer runtime source-linkage remain outside the current scope.
 
 Minimal API route templates are resolved from a statically identifiable

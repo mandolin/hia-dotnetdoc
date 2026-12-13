@@ -618,13 +618,15 @@ function hydrateSourceDocumentationI18n(artifact) {
       path: "csharp-source-documentation.xml",
       defaultLocale: artifact.defaultLocale || "en"
     });
-    const parsedMembers = new Map(xmlArtifact.members.map((member) => [member.memberName, member]));
+    // <lang><zh-CN>按原声明位置处理注释，避免同 ID 的不同 partial 片段互相覆盖。</zh-CN><en>Associate documentation by declaration order so partial declarations sharing an ID cannot overwrite one another.</en></lang>
+    const parsedMembers = new Map(membersWithXml.map((member, index) => [member, xmlArtifact.members[index]]));
     for (const member of artifact.members) {
-      const parsed = parsedMembers.get(member.memberName);
+      const parsed = parsedMembers.get(member);
       delete member.documentationXml;
-      if (!parsed) {
+      if (!parsed || parsed.memberName !== member.memberName) {
         continue;
       }
+      if (parsed.summaryInheritanceRequest) member.summaryInheritanceRequest = parsed.summaryInheritanceRequest;
       member.summary = parsed.summary || member.summary;
       member.remarks = parsed.remarks || member.remarks;
       member.parameters = parsed.parameters.length > 0 ? parsed.parameters : member.parameters;

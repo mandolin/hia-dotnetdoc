@@ -385,7 +385,7 @@ sealed class DocumentationWalker : CSharpSyntaxWalker
     private void AddMember(SyntaxNode node, string memberName, string kind, string displayName, ISymbol? symbol)
     {
         var documentation = DocumentationData.FromNode(node);
-        var semantic = SemanticOutput.FromSymbol(symbol, node);
+        var semantic = SemanticOutput.FromSymbol(symbol, node, _semanticModel, documentation.Xml);
         var semanticMemberName = semantic?.DocumentationCommentId;
         Members.Add(new MemberOutput
         {
@@ -861,6 +861,9 @@ sealed class SemanticOutput
     public List<string> BaseTypeIds { get; init; } = new();
     public List<string> InterfaceIds { get; init; } = new();
     public required string DisplayName { get; init; }
+    /// <summary>显式摘要继承证据；普通成员省略。<para>Explicit summary inheritance evidence; omitted for ordinary members.</para></summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public InheritedSummaryTarget? SummaryInheritanceTarget { get; init; }
 
     /// <summary>仅含声明头的可读签名，不含方法体或注释。<para>Readable declaration signature without bodies or comments.</para></summary>
     public required string Signature { get; init; }
@@ -869,7 +872,11 @@ sealed class SemanticOutput
     public string? ReturnType { get; init; }
 
     /// <summary>从Roslyn符号创建中性语义信息，不执行目标源码。<para>Creates neutral semantic information from a Roslyn symbol without executing target source.</para></summary>
-    public static SemanticOutput? FromSymbol(ISymbol? symbol, SyntaxNode node)
+    /// <param name="symbol">当前声明符号。<para>Current declaration symbol.</para></param>
+    /// <param name="node">原声明节点。<para>Original declaration node.</para></param>
+    /// <param name="semanticModel">仅用于绑定显式文档引用。<para>Used only to bind explicit documentation references.</para></param>
+    /// <param name="documentationXml">本声明已读取的原始 XML 片段。<para>The declaration XML already read by the extractor.</para></param>
+    public static SemanticOutput? FromSymbol(ISymbol? symbol, SyntaxNode node, SemanticModel semanticModel, string documentationXml)
     {
         // <lang><zh-CN>文档ID是成员匹配身份，无法取得时不伪造声明。</zh-CN><en>The documentation ID identifies member matches; its absence never produces a fabricated declaration.</en></lang>
         var documentationCommentId = symbol?.GetDocumentationCommentId();
@@ -916,6 +923,8 @@ sealed class SemanticOutput
             BaseTypeIds = baseTypeIds,
             InterfaceIds = interfaceIds,
             DisplayName = symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat),
+            SummaryInheritanceTarget = documentationXml.Contains("<inheritdoc", StringComparison.Ordinal)
+                ? FindInheritedSummaryTarget(symbol, node, semanticModel) : null,
             Signature = CreateDeclarationSignature(symbol),
             ReturnType = symbol switch
             {
@@ -927,6 +936,74 @@ sealed class SemanticOutput
             }
         };
     }
+
+    /// <summary>仅在声明有显式标记时提取继承候选，不读取其它文档文件。<para>Obtains inheritance evidence only for explicitly marked declarations, without opening other documentation files.</para></summary>
+    /// <param name="symbol">当前声明的真实符号。<para>The current declaration symbol.</para></param>
+    /// <param name="node">原语法树中的声明节点。<para>Declaration node in the original syntax tree.</para></param>
+    /// <param name="semanticModel">用于解析原注释属性的当前语义模型。<para>Current semantic model for binding attributes in the original comment.</para></param>
+    /// <returns>可证目标或固定判定原因；无标记时为 null。<para>Proven target or a fixed disposition; null when no directive exists.</para></returns>
+    private static InheritedSummaryTarget? FindInheritedSummaryTarget(ISymbol symbol, SyntaxNode node, SemanticModel semanticModel)
+    {
+        // <lang><zh-CN>只从原始 trivia 取得节点，保留 SemanticModel 的节点身份。最终适用性仍由 XML 字段读取器判断。</zh-CN><en>Keep original trivia node identity for semantic binding; the XML field reader still decides whether the directive applies.</en></lang>
+        var markers = node.GetLeadingTrivia()
+            .Select(trivia => trivia.GetStructure())
+            .OfType<DocumentationCommentTriviaSyntax>()
+            .SelectMany(doc => doc.DescendantNodes())
+            .Where(candidate => candidate switch
+            {
+                XmlEmptyElementSyntax { Name.LocalName.ValueText: "inheritdoc" } empty => IsSummaryDirectiveScope(empty.Parent),
+                XmlElementStartTagSyntax { Name.LocalName.ValueText: "inheritdoc" } start => IsSummaryDirectiveScope(start.Parent?.Parent),
+                _ => false
+            })
+            .Take(2)
+            .ToArray();
+        if (markers.Length != 1) return null;
+
+        // <lang><zh-CN>取当前唯一标记的结构化 cref，优先使用 Roslyn 的重载和接口解析结果。</zh-CN><en>Read the unique directive's structured cref and use Roslyn's overload and interface binding.</en></lang>
+        var attributes = markers[0] is XmlEmptyElementSyntax empty
+            ? empty.Attributes
+            : ((XmlElementStartTagSyntax)markers[0]).Attributes;
+        var cref = attributes.OfType<XmlCrefAttributeSyntax>().FirstOrDefault();
+        if (cref is not null)
+        {
+            var lookup = semanticModel.GetSymbolInfo(cref.Cref);
+            return lookup.Symbol is not null
+                ? InheritedSummaryTarget.For(symbol, lookup.Symbol, "cref")
+                : new("cref", lookup.CandidateSymbols.Length > 1 ? "ambiguous" : "missing");
+        }
+
+        // <lang><zh-CN>最近的基类型/实际重写目标先于接口。不能用名称或参数数量猜测归属。</zh-CN><en>Use the direct base type or actual override before interface candidates, without guessing from names or arity.</en></lang>
+        ISymbol? inherited = symbol switch
+        {
+            INamedTypeSymbol type => type.BaseType,
+            IMethodSymbol method => method.OverriddenMethod,
+            IPropertySymbol property => property.OverriddenProperty,
+            IEventSymbol @event => @event.OverriddenEvent,
+            _ => null
+        };
+        if (inherited is not null) return InheritedSummaryTarget.For(symbol, inherited, "implicit");
+
+        // <lang><zh-CN>以 Roslyn 证明的实现映射筛选接口，收集至多两个候选即可判断歧义。</zh-CN><en>Use Roslyn's verified interface implementation mapping and retain at most two candidates to detect ambiguity.</en></lang>
+        IEnumerable<ISymbol> interfaces = symbol is INamedTypeSymbol named
+            ? named.Interfaces
+            : symbol.ContainingType?.AllInterfaces
+                .SelectMany(item => item.GetMembers())
+                .Where(member => member.Kind == symbol.Kind && SymbolEqualityComparer.Default.Equals(
+                    symbol.ContainingType.FindImplementationForInterfaceMember(member)?.OriginalDefinition,
+                    symbol.OriginalDefinition))
+                ?? Enumerable.Empty<ISymbol>();
+        var candidates = interfaces.Distinct(SymbolEqualityComparer.Default).Take(2).ToArray();
+        return candidates.Length == 1
+            ? InheritedSummaryTarget.For(symbol, candidates[0], "implicit")
+            : new("implicit", candidates.Length > 1 ? "ambiguous" : "missing");
+    }
+
+    /// <summary>仅顶层或直接摘要内容属于本轮继承规则。<para>Only top-level directives or direct summary content fall within these rules.</para></summary>
+    /// <param name="parent">标记的容器。<para>The directive's container.</para></param>
+    /// <returns>是否处于可验证的摘要范围。<para>Whether the position is within summary scope.</para></returns>
+    private static bool IsSummaryDirectiveScope(SyntaxNode? parent)
+        => parent is DocumentationCommentTriviaSyntax
+            or XmlElementSyntax { StartTag.Name.LocalName.ValueText: "summary", Parent: DocumentationCommentTriviaSyntax };
 
     /// <summary>检查文档ID中嵌套数组/指针/泛型参数的未解析类型，不按短名补全。<para>Checks unresolved types nested in documentation-ID arrays, pointers and generic arguments without short-name completion.</para></summary>
     private static bool ContainsErrorType(ITypeSymbol type) => type.TypeKind == TypeKind.Error || (type switch
@@ -956,6 +1033,28 @@ sealed class SemanticOutput
             miscellaneousOptions: SymbolDisplayMiscellaneousOptions.UseSpecialTypes | SymbolDisplayMiscellaneousOptions.EscapeKeywordIdentifiers
                 | SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
         return symbol.ToDisplayString(format);
+    }
+}
+
+/// <summary>只保存显式继承的同编译目标身份和判定。<para>Retains only explicit inheritance evidence and a target from the same compilation.</para></summary>
+/// <param name="Mode">标记是否声明 cref。<para>Whether the directive declares a cref.</para></param>
+/// <param name="Status">有界判定状态。<para>Bounded resolution status.</para></param>
+/// <param name="MemberName">可证完整文档标识。<para>Proven complete documentation ID.</para></param>
+sealed record InheritedSummaryTarget(string Mode, string Status, string? MemberName = null)
+{
+    /// <summary>仅接受当前源码程序集的原始声明。<para>Accepts original declarations from the current source assembly only.</para></summary>
+    /// <param name="owner">显式请求继承的声明。<para>The declaration explicitly requesting inheritance.</para></param>
+    /// <param name="target">Roslyn 给出的目标。<para>Roslyn's target symbol.</para></param>
+    /// <param name="mode">显式引用或隐式语义目标。<para>Explicit reference or implicit semantic target.</para></param>
+    /// <returns>身份或固定原因。<para>Identity or a fixed reason.</para></returns>
+    public static InheritedSummaryTarget For(ISymbol owner, ISymbol target, string mode)
+    {
+        // <lang><zh-CN>原始定义消除封闭泛型替换，同时不允许跨程序集名称碰撞。</zh-CN><en>Use the original definition across generic construction while preventing cross-assembly name collisions.</en></lang>
+        var original = target.OriginalDefinition;
+        if (!SymbolEqualityComparer.Default.Equals(owner.ContainingAssembly, original.ContainingAssembly))
+            return new(mode, "outside-input");
+        var id = original.GetDocumentationCommentId();
+        return string.IsNullOrWhiteSpace(id) ? new(mode, "missing") : new(mode, "resolved", id);
     }
 }
 

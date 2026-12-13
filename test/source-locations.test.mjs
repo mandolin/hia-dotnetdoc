@@ -1,7 +1,9 @@
 /** @file @lang zh-CN 文档出处和代码定义的隔离与精确定位反例。 @lang en Isolation and exact-location counterexamples for documentation origins versus code definitions. */
 import { it } from 'node:test';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { extractDotnetXmlDocs } from '../packages/dotnet-xml-doc-extractor/src/index.mjs';
@@ -129,4 +131,135 @@ it('does not follow a compile item symlink outside the selected workspace', asyn
   assert.equal(document.symbols[0].source, undefined);
   assert.ok(result.diagnostics.some(diagnostic => diagnostic.code === 'DOTNETDOC_SOURCE_LOCATION_UNRESOLVED'));
   assert.ok(!JSON.stringify(document).includes('PRIVATE_SENTINEL'));
+});
+
+/** @lang zh-CN 从同一个真实编译器工程验证 XML 和原生 C# 的摘要投影。 @lang en Verifies XML and native C# summary projection from one real compiler project. */
+it('projects explicit inherited summaries with consistent evidence, precedence and failures in both input chains', async context => {
+  const root = await mkdtemp(path.join(tmpdir(), 'dotnetdoc-inherited-summary-'));
+  context.after(() => rm(root, { recursive:true, force:true }));
+  // <lang><zh-CN>此项目仅编译自有声明及 XML，不执行短示例方法。</zh-CN><en>The owned project compiles its declarations and XML without executing any sample methods.</en></lang>
+  const project = '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><GenerateDocumentationFile>true</GenerateDocumentationFile><NoWarn>1591</NoWarn><AssemblyName>SummaryAudit</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup><ItemGroup><Compile Include="Sample.cs" /></ItemGroup></Project>';
+  const source = [
+    'namespace SummaryAudit;',
+    '/// <summary><lang><en>Base type.</en><zh-CN>基类。</zh-CN></lang></summary>',
+    'public class Parent {',
+    '  /// <summary><lang><en>Base method.</en><zh-CN>基类方法。</zh-CN></lang></summary>',
+    '  /// <remarks>Donor remarks only.</remarks>',
+    '  public virtual void Run() {}',
+    '  /// <summary>Integer overload.</summary>',
+    '  public void Run(int count) {}',
+    '}',
+    '/// <inheritdoc/>',
+    'public class Child : Parent {',
+    '  /// <inheritdoc/>',
+    '  /// <remarks>Local remarks.</remarks>',
+    '  public override void Run() {}',
+    '}',
+    '/// <summary><inheritdoc/></summary>',
+    'public class Grandchild : Child {}',
+    '/// <inheritdoc/>',
+    '/// <summary><lang><zh-CN>自己的摘要。</zh-CN></lang></summary>',
+    'public class Local : Parent {}',
+    '/// <inheritdoc/>',
+    '/// <summary/>',
+    'public class Empty : Parent {}',
+    '/// <inheritdoc cref="Parent"/>',
+    'public class Explicit {}',
+    'public class Overload {',
+    '  /// <inheritdoc cref="Parent.Run(int)"/>',
+    '  public void Copy() {}',
+    '}',
+    '/// <remarks>Local documentation without an inheritance directive.</remarks>',
+    'public class NoDirective : Parent {}',
+    '/// <inheritdoc cref="System.Exception"/>',
+    'public class Foreign {}',
+    '/// <summary><lang><zh-CN>只有中文。</zh-CN></lang></summary>',
+    'public class ChineseBase {}',
+    '/// <inheritdoc/>',
+    'public class ChineseChild : ChineseBase {}',
+    '/// <inheritdoc cref="Parent" path="/summary"/>',
+    'public class Selector {}',
+    '/// <inheritdoc cref="Parent"/>',
+    '/// <summary>Local text <inheritdoc cref="Parent"/></summary>',
+    'public class Mixed {}',
+    'public interface ILeft {',
+    '  /// <summary>Left summary.</summary>',
+    '  void Go();',
+    '}',
+    'public interface IRight {',
+    '  /// <summary>Right summary.</summary>',
+    '  void Go();',
+    '}',
+    'public class Unique : ILeft {',
+    '  /// <inheritdoc/>',
+    '  public void Go() {}',
+    '}',
+    'public class Ambiguous : ILeft, IRight {',
+    '  /// <inheritdoc/>',
+    '  public void Go() {}',
+    '}',
+    'public class Loop {',
+    '  /// <inheritdoc cref="B"/>',
+    '  public void A() {}',
+    '  /// <inheritdoc cref="A"/>',
+    '  public void B() {}',
+    '}'
+  ].join('\n');
+  await writeFile(path.join(root,'SummaryAudit.csproj'),project);
+  await writeFile(path.join(root,'Sample.cs'),source);
+  await promisify(execFile)('dotnet',['build','SummaryAudit.csproj','-c','Release','--nologo'],{cwd:root,windowsHide:true});
+  const xml = 'bin/Release/net10.0/SummaryAudit.xml';
+  assert.match(await readFile(path.join(root,xml),'utf8'),/<inheritdoc cref="M:SummaryAudit\.Loop\.B"/);
+  const outputDirectory = path.join(root,'out');
+  // <lang><zh-CN>分别运行，XML 输入必须独立从匹配项目取得证据。</zh-CN><en>Run separately so the XML input must obtain evidence from its matching project independently.</en></lang>
+  const inputs = [
+    {kind:'dotnet-xml-doc',path:xml,projectPath:'SummaryAudit.csproj',artifactBasePath:'xml'},
+    {kind:'dotnet-csharp-source',path:'Sample.cs',projectPath:'SummaryAudit.csproj',artifactBasePath:'native'}
+  ];
+  for (const input of inputs) {
+    const lane = input.artifactBasePath;
+    const result = await runDotnetDoc({workspaceRoot:root,outputDirectory,inputs:[input],options:{writeDocSourceMapArtifact:true}});
+    assert.equal(result.status,'success',JSON.stringify(result.diagnostics));
+    const inheritedWarnings = result.diagnostics.filter(item=>item.code==='DOTNETDOC_SUMMARY_INHERITANCE_UNRESOLVED');
+    assert.equal(inheritedWarnings.length,6);
+    const doc = JSON.parse(await readFile(path.join(outputDirectory,lane+'.hia.json'),'utf8'));
+    const lookup = name => doc.symbols.find(symbol=>symbol.metadata.dotnetdoc.memberName===name);
+    const child = lookup('M:SummaryAudit.Child.Run');
+    const donor = lookup('M:SummaryAudit.Parent.Run');
+    assert.equal(child.summary,'Base method.');
+    assert.deepEqual(child.i18n.fields.summary,donor.i18n.fields.summary);
+    assert.equal(child.i18n.fields.summary.localizedText['zh-CN'],'基类方法。');
+    assert.equal(child.metadata.dotnetdoc.remarks,'Local remarks.');
+    assert.notEqual(child.source.definedIn.position.line,donor.source.definedIn.position.line);
+    assert.deepEqual(child.metadata.dotnetdoc.summaryInheritance,{assemblyName:'SummaryAudit',memberName:'M:SummaryAudit.Parent.Run'});
+    assert.equal(lookup('T:SummaryAudit.Child').summary,'Base type.');
+    assert.deepEqual(lookup('T:SummaryAudit.Grandchild').metadata.dotnetdoc.summaryInheritance,{assemblyName:'SummaryAudit',memberName:'T:SummaryAudit.Parent'});
+    assert.equal(lookup('T:SummaryAudit.Explicit').summary,'Base type.');
+    const overload = lookup('M:SummaryAudit.Overload.Copy');
+    assert.equal(overload.summary,'Integer overload.');
+    assert.equal(overload.metadata.dotnetdoc.summaryInheritance.memberName,'M:SummaryAudit.Parent.Run(System.Int32)');
+    assert.equal(lookup('T:SummaryAudit.NoDirective').summary,'Local documentation without an inheritance directive.');
+    assert.equal(lookup('T:SummaryAudit.ChineseChild').summary,'只有中文。');
+    assert.equal(lookup('T:SummaryAudit.ChineseChild').i18n.fields.summary.localizedText.en,undefined);
+    assert.equal(lookup('M:SummaryAudit.Unique.Go').summary,'Left summary.');
+    assert.equal(lookup('T:SummaryAudit.Local').summary,'自己的摘要。');
+    assert.equal(lookup('T:SummaryAudit.Local').i18n.fields.summary.localizedText.en,undefined);
+    assert.equal(lookup('T:SummaryAudit.Empty').summary,'Empty');
+    assert.equal(lookup('T:SummaryAudit.Empty').metadata.dotnetdoc.summaryInheritance,undefined);
+    assert.equal(lookup('T:SummaryAudit.Mixed').summary,'Local text');
+    const reasons = new Map(doc.diagnostics.filter(item=>item.code==='DOTNETDOC_SUMMARY_INHERITANCE_UNRESOLVED')
+      .map(item=>[item.metadata.memberName,item.metadata.reason]));
+    assert.equal(reasons.get('M:SummaryAudit.Ambiguous.Go'),'ambiguous');
+    assert.equal(reasons.get('M:SummaryAudit.Loop.A'),'cycle');
+    assert.equal(reasons.get('M:SummaryAudit.Loop.B'),'cycle');
+    assert.equal(reasons.get('T:SummaryAudit.Selector'),'unsupported');
+    assert.equal(reasons.get('T:SummaryAudit.Mixed'),'unsupported');
+    assert.equal(reasons.get('T:SummaryAudit.Foreign'),'outside-input');
+  }
+  // <lang><zh-CN>只有 XML 时没有证实的 Roslyn 成员关系，禁止按同名符号绑定。</zh-CN><en>XML-only input has no verified Roslyn relationship and cannot bind by name alone.</en></lang>
+  const raw = extractDotnetXmlDocs(await readFile(path.join(root,xml),'utf8'));
+  assert.equal(raw.members.find(member=>member.memberName==='T:SummaryAudit.Child').summary,'');
+  const xmlOnly=dotnetXmlDocsToHiaDocument(raw);
+  assert.equal(xmlOnly.symbols.find(symbol=>symbol.metadata.dotnetdoc.memberName==='T:SummaryAudit.Child').summary,'Child');
+  assert.ok(xmlOnly.diagnostics.some(item=>item.code==='DOTNETDOC_SUMMARY_INHERITANCE_UNRESOLVED' && item.metadata.reason==='unverified'));
 });

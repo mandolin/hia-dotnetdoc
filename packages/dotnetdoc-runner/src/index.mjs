@@ -416,6 +416,8 @@ async function processInput(input, request) {
       artifact(request.options.writeDocSourceMapArtifact ? reversibleArtifactId('hia-document', hiaPath) : `${safeArtifactId(input.artifactBasePath)}-hia-document`, "hia-document", hiaPath, request.profileIds)
     ],
     diagnostics: [...(dotnetdoc.diagnostics ?? []), ...(hiaDocument.diagnostics ?? [])]
+      // <lang><zh-CN>XML 的继承诊断待声明核验完毕后上报，避免保留暂时的未核警告。</zh-CN><en>Report XML inheritance diagnostics after declaration enrichment instead of retaining provisional warnings.</en></lang>
+      .filter(item => dotnetdoc.contract !== DOTNETDOC_XML_DOC_EXTRACTION_CONTRACT || item.code !== "DOTNETDOC_SUMMARY_INHERITANCE_UNRESOLVED")
       .map(normalizeRunnerDiagnostic),
     extractionRecord: {
       input,

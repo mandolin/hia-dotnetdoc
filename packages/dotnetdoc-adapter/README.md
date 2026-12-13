@@ -45,6 +45,27 @@ private source text.
 Adapter 会保留 .NET member id、标记层注释位置和 source metadata，同时避免嵌入
 私有源码正文。
 
+## Explicit inherited summaries / 显式继承摘要
+
+The HIA projection can resolve an explicit `<inheritdoc/>` for the summary
+field from a verified member in the same authorized extraction. An authored
+summary, including an empty one, takes precedence. A supported `cref` must
+resolve uniquely. When omitted, the extractor uses Roslyn's direct base or
+override, or an unambiguous interface mapping. It follows at most 32 hops.
+The resulting summary keeps its original locale data and reports its actual
+owner in `metadata.dotnetdoc.summaryInheritance`. The declaration and its code
+location remain those of the derived member.
+
+Compiler XML uses verified source/project inputs in the runner. XML-only,
+ambiguous, cyclic and other unresolved cases retain their existing fallback
+and emit `DOTNETDOC_SUMMARY_INHERITANCE_UNRESOLVED`. Use publication-approved
+inputs. Cross-assembly document lookup, XPath selectors and inheritance of
+other fields are outside this projection.
+
+HIA 只解析获准工件内可证明的显式摘要继承，最多追溯 32 跳。本地摘要优先，
+原语种与摘要出处随结果保留，代码定位仍指派生声明。纯 XML、歧义、环和其它未决
+输入保留原有回退并给出诊断。
+
 ## Member signatures / 成员签名
 
 Every XML/source member symbol includes a display-only `signature`. Explicit member

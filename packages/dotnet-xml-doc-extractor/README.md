@@ -23,6 +23,13 @@ The extractor preserves compiler member ids such as `T:`, `M:`, `P:` and
 `F:` and keeps common XML documentation fields including `summary`, `remarks`,
 `param`, `returns` and `exception`.
 
+The raw extraction records supported explicit summary-inheritance requests.
+Supply the matching project or source to the DotNetDoc runner for a verified
+inherited summary in its HIA output. The raw authored summary stays intact.
+
+原始 XML 抽取保留摘要继承请求和作者正文。提供匹配的源码或工程后，由 runner
+在 HIA 投影中验证并解析摘要。
+
 It also recognizes locale markers inside those fields:
 
 ```xml

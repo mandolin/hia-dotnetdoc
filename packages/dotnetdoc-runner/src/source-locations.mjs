@@ -46,11 +46,11 @@ function compareDeclarations(left,right){
 }
 
 /**
- * @lang zh-CN 在既有HIA输出路径补全源码/签名；原XML extraction wire及文档字段不修改。
- * @lang en Enriches source/signature at existing HIA output paths without changing raw XML extraction wire data or documentation fields.
+ * @lang zh-CN 在既有HIA输出路径补全源码/签名；原XML抽取工件不改，HIA投影可解析显式继承摘要。
+ * @lang en Enriches source/signature at existing HIA output paths while preserving the raw XML extraction and projecting explicitly inherited summaries into HIA.
  * @param {object[]} records <lang><zh-CN>当前请求抽取记录。</zh-CN><en>Extraction records from this request.</en></lang>
  * @param {object} request <lang><zh-CN>规范化工作区/输出根。</zh-CN><en>Normalized workspace/output roots.</en></lang>
- * @returns {Promise<object[]>} <lang><zh-CN>每个XML输入至多一条未定位警告，无正文或绝对路径。</zh-CN><en>At most one unresolved warning per XML input, without bodies or absolute paths.</en></lang>
+ * @returns {Promise<object[]>} <lang><zh-CN>每个 XML 输入至多一条定位汇总警告，另有逐成员的继承警告；均无正文或绝对路径。</zh-CN><en>At most one location summary warning per XML input, plus per-member inheritance warnings; neither exposes bodies or absolute paths.</en></lang>
  */
 export async function enrichXmlSourceLocations(records, request) {
   // <lang><zh-CN>只使用已配置发现结果或XML输入显式绑定的projectPath；不扫描整个业务工作区。</zh-CN><en>Use configured discovery results or an XML input's explicit projectPath only, without scanning the target workspace.</en></lang>
@@ -115,6 +115,7 @@ export async function enrichXmlSourceLocations(records, request) {
       } catch { summary.missing += 1; members.push(member); resolutions.push({status:'missing',reason:'missing',detail:'unsafe-or-invalid-declaration-location',candidateCount:selected.candidateCount}); }
     }
     const document = dotnetXmlDocsToHiaDocument({ ...record.artifact, members }, { id: record.input.hiaDocumentId, title: record.input.title });
+    diagnostics.push(...document.diagnostics.filter(item => item.code === "DOTNETDOC_SUMMARY_INHERITANCE_UNRESOLVED"));
     document.metadata.sourceLocationResolution = summary;
     for(const [index,symbol] of document.symbols.entries()){
       const resolution=resolutions[index];

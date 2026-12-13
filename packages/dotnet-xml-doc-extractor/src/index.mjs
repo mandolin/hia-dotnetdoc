@@ -11,7 +11,7 @@ const XML_PARSER = new XMLParser({
   attributeNamePrefix: "",
   ignoreAttributes: false,
   ignoreDeclaration: true,
-  isArray: (name) => ["member", "param", "typeparam", "exception", "see", "seealso"].includes(name),
+  isArray: (name) => ["member", "param", "typeparam", "exception", "see", "seealso", "inheritdoc"].includes(name),
   preserveOrder: false,
   processEntities: true,
   textNodeName: "#text",
@@ -143,6 +143,7 @@ function normalizeMember(member, context) {
     ...exceptions.map((item) => item.i18nField)
   );
   const i18n = buildI18nModel(fields, context.defaultLocale);
+  const summaryInheritanceRequest = readSummaryInheritance(member);
 
   return {
     id: createDotnetMemberId(memberName),
@@ -158,12 +159,40 @@ function normalizeMember(member, context) {
     see: collectRefs(member.see),
     seeAlso: collectRefs(member.seealso),
     ...(i18n ? { i18n } : {}),
+    ...(summaryInheritanceRequest ? { summaryInheritanceRequest } : {}),
     source: {
       path: context.sourcePath,
       rangeSource: "compiler-xml-doc",
       confidence: "high"
     }
   };
+}
+
+/**
+ * Classifies a direct directive or an otherwise empty summary containing one.
+ * @lang zh-CN 只识别顶层标记及仅含标记的摘要；本地摘要优先。
+ * @lang en Recognizes top-level directives and marker-only summaries, with local summaries taking precedence.
+ * @param {object} member <lang><zh-CN>原 XML 成员节点。</zh-CN><en>Parsed XML member.</en></lang>
+ * @returns {object|undefined} <lang><zh-CN>无正文的继承请求，或没有适用请求。</zh-CN><en>Body-free inheritance request, or no applicable request.</en></lang>
+ */
+function readSummaryInheritance(member) {
+  const summary = member.summary;
+  const nested = isRecord(summary) ? asArray(summary.inheritdoc) : [];
+  if (Object.hasOwn(member, "summary") && nested.length === 0) return undefined;
+  const directives = [...asArray(member.inheritdoc), ...nested];
+  if (directives.length === 0) return undefined;
+  // <lang><zh-CN>拒绝混合内容、路径选择及多重标记，不将标记属性当作摘要文本。</zh-CN><en>Reject mixed content, selectors and multiple directives rather than using attributes as summary text.</en></lang>
+  const marker = directives[0];
+  if (directives.length !== 1
+    || (nested.length && Object.keys(summary).some(key => key !== "inheritdoc" && (key !== "#text" || textContent(summary[key]).trim())))
+    || (isRecord(marker) ? Object.keys(marker).some(key => key !== "cref") : marker !== "")) {
+    return { kind: "unsupported" };
+  }
+  // <lang><zh-CN>原生 C# 的 cref 由 Roslyn 绑定；只有编译器形式的文档 ID 可用来交叉校验 XML。</zh-CN><en>Roslyn binds native C# cref expressions; only compiler-shaped documentation IDs can corroborate XML.</en></lang>
+  const explicit = isRecord(marker) && Object.hasOwn(marker, "cref");
+  const cref = explicit && typeof marker.cref === "string" && /^[TMPFE]:[^\s/"'\\<>]{1,2048}$/u.test(marker.cref)
+    ? marker.cref : null;
+  return { kind: "summary", mode: explicit ? "cref" : "implicit", ...(cref ? { cref } : {}) };
 }
 
 function normalizeNamedDocumentationItem(item, groupPath, context) {
