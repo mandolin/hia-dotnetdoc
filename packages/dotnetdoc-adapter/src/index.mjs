@@ -12,7 +12,7 @@ import {
   isDotnetDocMemberExtractionContract
 } from "@hia-doc/dotnetdoc-spec";
 import { createDotnetMemberSignature } from "./signature.mjs";
-import { projectInheritedSummaries } from "./inherited-summary.mjs";
+import { projectInheritedSummaries, SUMMARY_INHERITANCE_ORIGIN } from "./inherited-summary.mjs";
 
 const HIA_CORE_SCHEMA_VERSION = "0.2.0";
 const HIA_TEXT_I18N_MODEL = "hia-text-i18n";
@@ -284,6 +284,8 @@ function mapMemberToSymbol(member, semanticContext) {
   const signature = createDotnetMemberSignature(member);
   // <lang><zh-CN>XML出处不是代码定义；只有显式的安全C#路径及有效范围可以进入source。</zh-CN><en>An XML origin is not a code definition; only explicit safe C# paths and valid ranges may enter source.</en></lang>
   const codeSource = selectCodeSource(member.source);
+  // <lang><zh-CN>出处仅取本次已完成的投影，不信任输入里的同名扩展。</zh-CN><en>Take provenance only from this completed projection, never from a similarly named input extension.</en></lang>
+  const summaryInheritance = member[SUMMARY_INHERITANCE_ORIGIN];
   // <lang><zh-CN>HIA外壳保持原0.2契约及内容投影；新增可读签名不改变成员identity。</zh-CN><en>Retain the existing 0.2 HIA envelope/content projection; readable signatures never change member identities.</en></lang>
   const symbol = {
     id: member.id,
@@ -314,7 +316,7 @@ function mapMemberToSymbol(member, semanticContext) {
     metadata: {
       dotnetdoc: {
         memberName: member.memberName,
-        ...(member.summaryInheritance ? { summaryInheritance: member.summaryInheritance } : {}),
+        ...(summaryInheritance ? { summaryInheritance } : {}),
         ...(semanticContext.documentationSource ? { documentationSource: semanticContext.documentationSource } : {}),
         signature: { source: signature.source, missingInformation: signature.missingInformation },
         remarks: member.remarks,

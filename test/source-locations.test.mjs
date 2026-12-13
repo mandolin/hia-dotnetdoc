@@ -258,8 +258,13 @@ it('projects explicit inherited summaries with consistent evidence, precedence a
   }
   // <lang><zh-CN>只有 XML 时没有证实的 Roslyn 成员关系，禁止按同名符号绑定。</zh-CN><en>XML-only input has no verified Roslyn relationship and cannot bind by name alone.</en></lang>
   const raw = extractDotnetXmlDocs(await readFile(path.join(root,xml),'utf8'));
-  assert.equal(raw.members.find(member=>member.memberName==='T:SummaryAudit.Child').summary,'');
+  const childInput=raw.members.find(member=>member.memberName==='T:SummaryAudit.Child');
+  assert.equal(childInput.summary,'');
+  // <lang><zh-CN>外部工件的同名扩展不能冒充成功继承的出处。</zh-CN><en>A similarly named external artifact extension cannot claim successful inheritance.</en></lang>
+  childInput.summaryInheritance={assemblyName:'SummaryAudit',memberName:'T:SummaryAudit.Parent'};
   const xmlOnly=dotnetXmlDocsToHiaDocument(raw);
-  assert.equal(xmlOnly.symbols.find(symbol=>symbol.metadata.dotnetdoc.memberName==='T:SummaryAudit.Child').summary,'Child');
+  const xmlOnlyChild=xmlOnly.symbols.find(symbol=>symbol.metadata.dotnetdoc.memberName==='T:SummaryAudit.Child');
+  assert.equal(xmlOnlyChild.summary,'Child');
+  assert.equal(xmlOnlyChild.metadata.dotnetdoc.summaryInheritance,undefined);
   assert.ok(xmlOnly.diagnostics.some(item=>item.code==='DOTNETDOC_SUMMARY_INHERITANCE_UNRESOLVED' && item.metadata.reason==='unverified'));
 });

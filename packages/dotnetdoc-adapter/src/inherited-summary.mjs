@@ -10,6 +10,9 @@ import {
 const MAX_HOPS = 32;
 const WARNING = "DOTNETDOC_SUMMARY_INHERITANCE_UNRESOLVED";
 
+/** @lang zh-CN 仅在当前投影内生成的出处，JSON 输入无法指定此键。 @lang en Projection-local provenance under a key that JSON input cannot supply. */
+export const SUMMARY_INHERITANCE_ORIGIN = Symbol("summaryInheritanceOrigin");
+
 /**
  * @lang zh-CN 计算有效摘要及字段语言模型，派生声明、署名和源码范围保持原值。
  * @lang en Projects effective summaries and field locale models without changing derived identity or code ranges.
@@ -41,7 +44,7 @@ export function projectInheritedSummaries(artifact) {
     return {
       ...member,
       summary: donor.summary,
-      summaryInheritance: { assemblyName: artifact.assembly.name, memberName: donor.memberName },
+      [SUMMARY_INHERITANCE_ORIGIN]: { assemblyName: artifact.assembly.name, memberName: donor.memberName },
       ...projectSummaryLanguage(member, donor, artifact.defaultLocale)
     };
   });
