@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- 中文：从提取所读的同一个文件编译真实 ASP.NET 路由。 English: Compile real ASP.NET routes from the exact file consumed by extraction. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Program.cs" />
+  </ItemGroup>
+</Project>

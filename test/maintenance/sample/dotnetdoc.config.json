@@ -1,0 +1,33 @@
+{
+  "options": {
+    "writeDocSourceMapArtifact": true,
+    "writeResultManifest": true
+  },
+  "outputDirectory": "out",
+  "schemaVersion": "1.0.0",
+  "workspaceRoot": ".",
+  "inputs": [
+    {
+      "projectPath": "ReadingAudit.csproj",
+      "artifactBasePath": "native",
+      "path": "Source.cs",
+      "kind": "dotnet-csharp-source"
+    },
+    {
+      "projectPath": "ReadingAudit.csproj",
+      "artifactBasePath": "compiler",
+      "path": "bin/Release/net10.0/ReadingAudit.xml",
+      "kind": "dotnet-xml-doc"
+    },
+    {
+      "artifactBasePath": "xml-only",
+      "path": "Portal.Components.xml",
+      "kind": "dotnet-xml-doc"
+    },
+    {
+      "artifactBasePath": "routes",
+      "path": "Program.cs",
+      "kind": "dotnet-aspnet-surface"
+    }
+  ]
+}

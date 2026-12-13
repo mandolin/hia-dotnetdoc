@@ -1,0 +1,64 @@
+name: DotNetDoc Maintenance Verification
+
+# 中文：只在隔离分支打包与验收，生产发行使用既有受控入口。
+# English: Pack and verify on the isolated branch; use the existing governed entry for production publication.
+on:
+  push:
+    branches: [codex/wp170-dotnetdoc-maintenance]
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    name: Freeze six candidate archives
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+      - run: node test/maintenance/verify.mjs pack ../dotnetdoc-archives
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dotnetdoc-maintenance-archives
+          path: ../dotnetdoc-archives/
+          if-no-files-found: error
+          retention-days: 30
+
+  consume:
+    name: Archives and release gate / ${{ matrix.os }} / Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    needs: archive
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+        node: [22.x, 24.x]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v5
+        with:
+          name: dotnetdoc-maintenance-archives
+          path: ../dotnetdoc-archives
+      - name: Consume the same immutable candidate bytes
+        run: node test/maintenance/verify.mjs consume ../dotnetdoc-archives ../dotnetdoc-consumer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: consumer-${{ matrix.os }}-node-${{ matrix.node }}
+          path: ../dotnetdoc-consumer/proof.json
+          if-no-files-found: error
+      - name: Install source test workspace
+        run: npm ci --ignore-scripts
+      - name: Verify legacy contracts and source coverage
+        run: npm run release:gate

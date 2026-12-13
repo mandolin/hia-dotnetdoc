@@ -1,0 +1,29 @@
+{
+  "inputs": [
+    {
+      "domain": "dotnet",
+      "path": "out/compiler.hia.json",
+      "kind": "hia-document"
+    },
+    {
+      "domain": "dotnet",
+      "path": "out/xml-only.hia.json",
+      "kind": "hia-document"
+    },
+    {
+      "domain": "dotnet",
+      "path": "out/routes.hia.json",
+      "kind": "hia-document"
+    }
+  ],
+  "project": {
+    "name": "HIA Documentation System .NET Reading Audit",
+    "locales": [
+      "zh-CN",
+      "en"
+    ],
+    "defaultLocale": "zh-CN",
+    "id": "project:reading-audit-compiler"
+  },
+  "schemaVersion": "1.0.0"
+}
