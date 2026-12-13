@@ -36,7 +36,7 @@ assert.equal(plan.packages.length, 6);
 /** @lang zh-CN 从发布源码打包一次，校验测试附加提交未改动任何包路径。 @lang en Pack the release source once and ensure the added verification commit did not change any package paths. */
 function pack() {
   fs.mkdirSync(archives, { recursive: false });
-  const sourceCommit = run("git", ["rev-parse", "HEAD^"]);
+  const sourceCommit = run("git", ["log", "-1", "--format=%H", "--", "release-plan.json"]);
   run("git", ["diff", "--exit-code", sourceCommit, "--", "packages", "package-lock.json", "release-plan.json"]);
   const packages = plan.packages.map(item => {
     const [record] = JSON.parse(npmRun(["pack", "--json", "--ignore-scripts", "--pack-destination", archives], path.join(repo, item.directory)));

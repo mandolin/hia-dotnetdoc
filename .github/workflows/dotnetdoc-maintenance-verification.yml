@@ -16,16 +16,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 2
+          fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: 24.x
           package-manager-cache: false
-      - run: node test/maintenance/verify.mjs pack ../dotnetdoc-archives
+      - run: node test/maintenance/verify.mjs pack "${{ runner.temp }}/dotnetdoc-archives"
       - uses: actions/upload-artifact@v4
         with:
           name: dotnetdoc-maintenance-archives
-          path: ../dotnetdoc-archives/
+          path: ${{ runner.temp }}/dotnetdoc-archives/
           if-no-files-found: error
           retention-days: 30
 
@@ -50,13 +50,13 @@ jobs:
       - uses: actions/download-artifact@v5
         with:
           name: dotnetdoc-maintenance-archives
-          path: ../dotnetdoc-archives
+          path: ${{ runner.temp }}/dotnetdoc-archives
       - name: Consume the same immutable candidate bytes
-        run: node test/maintenance/verify.mjs consume ../dotnetdoc-archives ../dotnetdoc-consumer
+        run: node test/maintenance/verify.mjs consume "${{ runner.temp }}/dotnetdoc-archives" "${{ runner.temp }}/dotnetdoc-consumer"
       - uses: actions/upload-artifact@v4
         with:
           name: consumer-${{ matrix.os }}-node-${{ matrix.node }}
-          path: ../dotnetdoc-consumer/proof.json
+          path: ${{ runner.temp }}/dotnetdoc-consumer/proof.json
           if-no-files-found: error
       - name: Install source test workspace
         run: npm ci --ignore-scripts
