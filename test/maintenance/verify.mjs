@@ -112,6 +112,10 @@ function consume() {
   const cli = path.join(consumer, "node_modules/@hia-doc/cli/dist/index.js");
   const sample = path.join(consumer, "sample");
   fs.cpSync(fixture, sample, { recursive: true });
+  // <lang><zh-CN>消费者位于仓库之外，复制 SDK 选择策略并在编译前核实际工具。</zh-CN><en>The consumer is outside the checkout, so copy the SDK selection policy and check the actual SDK before compilation.</en></lang>
+  fs.copyFileSync(path.join(repo, "global.json"), path.join(consumer, "global.json"));
+  const sdk = run("dotnet", ["--version"], sample, env);
+  assert.match(sdk, /^10\./u);
   assert.equal(run(process.execPath, [runner, "--version"], sample, env), version);
   const project = "ReadingAudit.csproj";
   run("dotnet", ["build", project, "-c", "Release", "--nologo"], sample, env);
@@ -167,7 +171,7 @@ function consume() {
       proofs.push({ kind, locale, staticPages: data.entries.length, sourceAssets });
     }
   }
-  const proof = { sourceCommit: manifest.sourceCommit, archiveManifestIntegrity: sri(fs.readFileSync(path.join(archives, "manifest.json"))), platform: process.platform, node: process.version, sdk: run("dotnet", ["--version"], sample, env), npm: npmRun(["--version"], consumer, env), packages: manifest.packages.map(({ name, integrity }) => ({ name, integrity })), runtimeRoutes: runtime, staticRoutes, routeWarning: route.diagnostics[0].code, inherited: symbolCases.map(([member, donor]) => ({ member, donor })), portals: proofs };
+  const proof = { sourceCommit: manifest.sourceCommit, archiveManifestIntegrity: sri(fs.readFileSync(path.join(archives, "manifest.json"))), platform: process.platform, node: process.version, sdk, npm: npmRun(["--version"], consumer, env), packages: manifest.packages.map(({ name, integrity }) => ({ name, integrity })), runtimeRoutes: runtime, staticRoutes, routeWarning: route.diagnostics[0].code, inherited: symbolCases.map(([member, donor]) => ({ member, donor })), portals: proofs };
   write(path.join(consumer, "proof.json"), proof);
   console.log(JSON.stringify(proof));
 }
