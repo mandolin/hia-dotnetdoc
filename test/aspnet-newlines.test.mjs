@@ -32,3 +32,48 @@ for (const mode of ['LF', 'CRLF', 'mixed']) {
     }
   });
 }
+
+/** 核验真实源码文本提取、兼容端点及不确定路由诊断。 @lang en Checks static extraction, preserved endpoints and unresolved-route diagnostics from C# text. */
+it('composes literal Minimal API groups and diagnoses unresolved routes', async (context) => {
+  const root = await mkdtemp(path.join(tmpdir(), 'dotnetdoc-route-groups-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  // <lang><zh-CN>同一输入同时覆盖原有顶层调用、命名组、链式组与无法证明的输入。</zh-CN><en>One source covers existing direct calls, named and inline groups, and unprovable input.</en></lang>
+  const lines = [
+    'var builder = WebApplication.CreateBuilder(args);',
+    'var app = builder.Build();',
+    'app.MapGet("/health", Health).WithName("Health");',
+    'var org = app.MapGroup("/api/{org}");',
+    'RouteGroupBuilder books = org.MapGroup("books");',
+    'books.MapGet("/{id:int}", Read).WithName("ReadBook");',
+    'app.MapGroup("").MapGroup("/audit").MapPost("", Write);',
+    'var dynamic = app.MapGroup(ReadPrivatePrefix());',
+    'var nested = dynamic.MapGroup("/inner");',
+    'nested.MapGet("/private-leaf", Read);',
+    'app.MapGet("/literal-part" + Suffix(), Read);',
+    'GetUnknownBuilder().MapGet("/unknown-leaf", Read);',
+    '// app.MapGroup("/ignored").MapGet("/example", Read);',
+    'var example = """app.MapGet("/inside-raw-string", Read);""";',
+    'var moving = app.MapGroup("/before");',
+    'if (condition) { moving = app.MapGroup("/after"); }',
+    'moving.MapGet("/changing", Read);'
+  ];
+  await writeFile(path.join(root,'Program.cs'),lines.join('\r\n'));
+  const artifact = await extractAspNetEndpoints({workspaceRoot: root, paths:['Program.cs']});
+  assert.deepEqual(artifact.endpoints.map(endpoint => [
+    endpoint.route.template,
+    endpoint.route.name,
+    endpoint.source.range.start.line
+  ]), [
+    ['/health', 'Health', 3],
+    ['/api/{org}/books/{id:int}', 'ReadBook', 6],
+    ['/audit/', null, 7]
+  ]);
+  assert.equal(artifact.summary.routableEndpointCount,3);
+  assert.deepEqual(artifact.diagnostics.map(item => [item.code,item.severity,item.source.path,item.range.start.line]), [
+    ['DOTNETDOC_ASPNET_MINIMAL_ROUTE_UNRESOLVED','warning','Program.cs',10],
+    ['DOTNETDOC_ASPNET_MINIMAL_ROUTE_UNRESOLVED','warning','Program.cs',11],
+    ['DOTNETDOC_ASPNET_MINIMAL_ROUTE_UNRESOLVED','warning','Program.cs',12],
+    ['DOTNETDOC_ASPNET_MINIMAL_ROUTE_UNRESOLVED','warning','Program.cs',17]
+  ]);
+  assert.doesNotMatch(JSON.stringify(artifact.diagnostics),/ReadPrivatePrefix|private-leaf|Suffix|unknown-leaf/);
+});

@@ -90,14 +90,25 @@ Web Forms file-system surfaces and common ASP.NET Core route declarations, but
 does not yet perform full project compilation, endpoint discovery through the
 runtime pipeline, route constraint expansion or OpenAPI generation. Full
 MSBuild project-load semantics, inherited docs, DocFX, SHFB project import and
-richer runtime source-linkage remain outside the current scope. Static
-`.sln`/`.csproj` discovery and declared reference resolution are supported.
+richer runtime source-linkage remain outside the current scope.
+
+Minimal API route templates are resolved from a statically identifiable
+`WebApplication` receiver and literal `MapGroup` prefixes. Direct and nested
+groups may use single-assignment locals or inline calls. When a route argument
+or receiver cannot be proven, the endpoint is omitted and
+`DOTNETDOC_ASPNET_MINIMAL_ROUTE_UNRESOLVED` reports the relative file and call
+position. Group-level metadata and runtime route registration are outside the
+scope of this scan.
+
+Static `.sln`/`.csproj` discovery and declared reference resolution are supported.
 
 The first markup comment extractor is also source-scan based. It treats
 server-side comments (`<%-- --%>` and `@* *@`) as documentation-only source and
 HTML comments (`<!-- -->`) as client-visible source metadata. It preserves
 comment text, syntax kind, visibility, `<lang>` / `<l>` locale markers and
 source ranges, but never embeds whole source files.
+
+Minimal API 静态合成可证明的应用接收器、字面量分组前缀及路由。无法确认接收器、前缀或路由表达式时，跳过该端点并报告相对文件和调用位置。分组级元数据及运行时注册不在本扫描范围。
 
 标记层注释第一轮采用轻量源码扫描：Web Forms 的 `<%-- --%>` 与 Razor 的
 `@* *@` 视为服务端隐藏的文档化注释，HTML `<!-- -->` 视为客户端可见的

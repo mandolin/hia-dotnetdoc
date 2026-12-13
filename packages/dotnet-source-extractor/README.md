@@ -99,6 +99,14 @@ The ASP.NET endpoint slice is source-scan based. It recognizes Web Forms
 endpoint names, tags, source-scan authorization hints, response hints and source
 ranges without embedding source text.
 
+Minimal API extraction composes literal group prefixes when their receiver and
+all parent groups can be identified in the same file. For a dynamic or
+unproven receiver or pattern, the extractor omits the endpoint and reports
+`DOTNETDOC_ASPNET_MINIMAL_ROUTE_UNRESOLVED` at the call site.
+
+中文：只为可静态证明的分组拼接完整路由。无法证明时保留相对文件、行列和原因，
+并省略该端点，避免将局部模板当作完整路由。
+
 The markup comment slice recognizes Web Forms `<%-- --%>`, Razor `@* *@` and
 HTML `<!-- -->` comments in `.aspx`, `.ascx`, `.cshtml` and `.razor` files. It
 records source ranges, syntax kind, server/client visibility and `<lang>` /

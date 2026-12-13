@@ -25,6 +25,7 @@ import {
 } from "@hia-doc/dotnetdoc-spec";
 import { extractDotnetXmlDocs } from "@hia-doc/dotnet-xml-doc-extractor";
 import { resolveProjectMetadataReferences } from "./metadata-references.mjs";
+import { scanMinimalApiRoutes } from "./minimal-api-routes.mjs";
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const helperProjectPath = path.join(packageRoot, "tools", "DotNetDoc.RoslynSourceExtractor", "DotNetDoc.RoslynSourceExtractor.csproj");
@@ -1095,14 +1096,18 @@ function decodeMarkupText(value) {
     .trim();
 }
 
+/**
+ * @lang zh-CN 合并控制器和 Minimal API 的已证端点及诊断。
+ * @lang en Combines controller and Minimal API endpoints with their diagnostics.
+ * @param {string} text <lang><zh-CN>未经换行规范化的文件文本。</zh-CN><en>File text with its original newlines.</en></lang>
+ * @param {string} relativePath <lang><zh-CN>工件可报告的工作区相对路径。</zh-CN><en>Workspace-relative path suitable for the artifact.</en></lang>
+ * @returns {object} <lang><zh-CN>控制器与 Minimal API 的端点、诊断。</zh-CN><en>Endpoints and diagnostics for controllers and Minimal API.</en></lang>
+ */
 function extractCSharpAspNetEndpoints(text, relativePath) {
-  const endpoints = [
-    ...extractAttributeRoutingEndpoints(text, relativePath),
-    ...extractMinimalApiEndpoints(text, relativePath)
-  ];
+  const minimal = extractMinimalApiEndpoints(text, relativePath);
   return {
-    endpoints,
-    diagnostics: []
+    endpoints: [...extractAttributeRoutingEndpoints(text, relativePath), ...minimal.endpoints],
+    diagnostics: minimal.diagnostics
   };
 }
 
@@ -1238,13 +1243,31 @@ function extractAttributeRoutingEndpoints(text, relativePath) {
   return endpoints;
 }
 
+/**
+ * @lang zh-CN 仅发布完整可解析的路由；其余调用报告定长安全诊断及原文件位置。
+ * @lang en Publishes only fully resolved routes and emits a bounded safe diagnostic with the original location otherwise.
+ * @param {string} text <lang><zh-CN>保留原行列的 C# 文件文本。</zh-CN><en>C# input preserving original positions.</en></lang>
+ * @param {string} relativePath <lang><zh-CN>相对工作区的已核路径。</zh-CN><en>Validated workspace-relative path.</en></lang>
+ * @returns {object} <lang><zh-CN>端点和未解析诊断。</zh-CN><en>Endpoints and unresolved diagnostics.</en></lang>
+ */
 function extractMinimalApiEndpoints(text, relativePath) {
   const endpoints = [];
-  const pattern = /\b(?:[A-Za-z_]\w*\.)?(MapGet|MapPost|MapPut|MapDelete|MapPatch)\s*\(\s*(?:"([^"]+)"|'([^']+)')/gu;
-  for (const match of text.matchAll(pattern)) {
-    const methodName = match[1];
-    const template = match[2] ?? match[3] ?? "/";
-    const statement = statementFromIndex(text, match.index);
+  const diagnostics = [];
+  for (const call of scanMinimalApiRoutes(text, MINIMAL_API_METHODS)) {
+    if (call.reason) {
+      // <lang><zh-CN>仅输出固定原因和受限位置，不把原表达式或局部路径片段写入公开诊断。</zh-CN><en>Emit only a fixed reason and bounded positions, without exposing the expression or partial path.</en></lang>
+      diagnostics.push({
+        ...diagnostic("DOTNETDOC_ASPNET_MINIMAL_ROUTE_UNRESOLVED", "Minimal API route could not be resolved statically.", "warning", relativePath, { reason: call.reason }),
+        range: sourceForSpan(text, relativePath, "csharp", call.start, call.end, "minimal-api-map", "medium").range
+      });
+      continue;
+    }
+    const methodName = call.method;
+    // <lang><zh-CN>依次合成外层、内层及终点的前缀与后缀，并保留原先顶层模板。</zh-CN><en>Compose outer and inner prefixes with the endpoint suffix while preserving prior top-level templates.</en></lang>
+    const template = call.prefixes.length === 0
+      ? call.suffix || "/"
+      : [...call.prefixes, call.suffix].reduce((prefix, suffix) => `${prefix.replace(/\/+$/u, "")}/${suffix.replace(/^\/+/u, "")}`);
+    const statement = statementFromIndex(text, call.start);
     const aspnetCoreMetadata = parseMinimalApiFluentMetadata(statement);
     endpoints.push({
       id: `aspnet:minimal-api:${safeArtifactId(`${methodName}.${template}`)}`,
@@ -1265,9 +1288,9 @@ function extractMinimalApiEndpoints(text, relativePath) {
         kind: "minimal-api-delegate",
         typeName: null,
         memberName: methodName,
-        source: sourceForSpan(text, relativePath, "csharp", match.index, match.index + match[0].length, "minimal-api-map", "medium")
+        source: sourceForSpan(text, relativePath, "csharp", call.start, call.end, "minimal-api-map", "medium")
       },
-      source: sourceForSpan(text, relativePath, "csharp", match.index, match.index + match[0].length, "minimal-api-map", "medium"),
+      source: sourceForSpan(text, relativePath, "csharp", call.start, call.end, "minimal-api-map", "medium"),
       metadata: {
         aspnetCore: {
           mapMethod: methodName,
@@ -1280,7 +1303,7 @@ function extractMinimalApiEndpoints(text, relativePath) {
       }
     });
   }
-  return endpoints;
+  return { endpoints, diagnostics };
 }
 
 /**
