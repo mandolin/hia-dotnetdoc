@@ -24,6 +24,8 @@ export function authorize(plan, approval, planSha256, confirmation) {
   assert.equal(approval.version, plan.version);
   assert.equal(approval.tag, plan.tag);
   assert.equal(confirmation, "publish DotNetDoc " + plan.version + " via " + plan.tag);
+  const confirmed = approval.confirmedWrites ?? [];
+  assert.deepEqual(confirmed, plan.packages.slice(0, confirmed.length).map(item => item.name));
 }
 
 /** @lang zh-CN 匿名读取公开 Registry，限制源站、超时及重定向。 @lang en Read public registry bytes anonymously with bounded requests and no redirects. */
@@ -52,6 +54,16 @@ export function classify(item, version, metadata) {
 }
 
 const observe = async (item, version) => classify(item, version, JSON.parse(await readRegistry(registry + "/" + encodeURIComponent(item.name))));
+
+/** @lang zh-CN npm 受理后可能延迟公开，轮询只读状态并等待出处和签名同现。 @lang en npm can expose an accepted write asynchronously; poll read-only until both provenance and signatures are visible. */
+async function waitForPublic(item, version) {
+  for (let attempt = 0; attempt < 37; attempt++) {
+    if (attempt) await sleep(10_000);
+    const dist = await observe(item, version);
+    if (dist?.attestations?.url && dist.signatures?.length) return dist;
+  }
+  throw new Error("Registry could not confirm the write and provenance for " + item.name);
+}
 
 /** @lang zh-CN 读回确切公开归档和出处，核对发行仓、主线、入口、触发类型与工件摘要。 @lang en Reconcile the exact public tarball and provenance with its repository, default branch, workflow, dispatch and digest. */
 async function verifyPublished(item, version, dist, expectedCommit) {
@@ -112,7 +124,7 @@ function verifyCleanInstall(directory, wave, items, version, configArgs, env) {
 }
 
 /** @lang zh-CN 严格按波次推进。每波如有未知或失败状态，在任何后续写入之前停止。 @lang en Proceed in order and stop before later writes on any unresolved state or failed wave. */
-async function publish(plan, directory, env, control) {
+async function publish(plan, approval, directory, env, control) {
   const { probeOidc } = await import(pathToFileURL(path.join(control, "scripts/publish-npm-candidate.mjs")));
   const { stablePublishArgs } = await import(pathToFileURL(path.join(control, "scripts/publish-npm-stable.mjs")));
   const userConfig = path.join(directory, "user.npmrc");
@@ -126,7 +138,7 @@ async function publish(plan, directory, env, control) {
     let waveComplete = true;
     for (const name of wave) {
       const item = plan.packages.find(pkg => pkg.name === name);
-      const dist = await observe(item, plan.version);
+      const dist = approval.confirmedWrites?.includes(name) ? await waitForPublic(item, plan.version) : await observe(item, plan.version);
       if (dist) assert(priorWavesComplete, "A downstream wave is unexpectedly public");
       else {
         waveComplete = false;
@@ -143,17 +155,14 @@ async function publish(plan, directory, env, control) {
     const receipts = [];
     for (const name of wave) {
       const item = plan.packages.find(pkg => pkg.name === name);
-      let dist = await observe(item, plan.version);
+      let dist = approval.confirmedWrites?.includes(name) ? await waitForPublic(item, plan.version) : await observe(item, plan.version);
       const alreadyPublished = Boolean(dist);
       if (!alreadyPublished) {
         const result = spawnSync("npm", stablePublishArgs(path.join(directory, item.file), userConfig, globalConfig), { cwd: directory, env: npmEnv, timeout: 180_000, stdio: "inherit" });
         // <lang><zh-CN>不重试写入。如果结果未知，只轮询匿名状态并在本波对账。</zh-CN><en>Never retry a write; reconcile an uncertain result through anonymous readback in the current wave.</en></lang>
         if (result.status !== 0) console.error("Inspecting registry after an uncertain publish result for " + name);
-        for (let attempt = 0; attempt < 12 && !dist?.attestations?.url; attempt++) {
-          if (attempt) await sleep(5000);
-          dist = await observe(item, plan.version);
-        }
-        assert(dist?.attestations?.url, "Registry could not confirm the write and its provenance for " + name);
+        console.log(JSON.stringify({ event: "npm-write-returned", name, status: result.status }));
+        dist = await waitForPublic(item, plan.version);
       }
       const receipt = await verifyPublished(item, plan.version, dist, alreadyPublished ? undefined : env.GITHUB_SHA);
       console.log(JSON.stringify({ event: "package-verified", wave: index + 1, ...receipt }));
@@ -186,7 +195,7 @@ async function main(controlDirectory, env) {
     const zip = path.join(directory, "frozen.zip");
     await getArtifact(plan.build, zip, env.GH_TOKEN, plan.build);
     verifyArchives(plan, zip, directory, zipMember);
-    await publish(plan, directory, env, control);
+    await publish(plan, approval, directory, env, control);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
