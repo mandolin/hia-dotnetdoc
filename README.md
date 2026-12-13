@@ -10,12 +10,16 @@ richer source-linkage.
 
 ## Packages
 
-The six packages form the coordinated `1.0.1` maintenance candidate. This is an unreleased
-source line; verify registry availability separately. Each package ships an API
-reference, migration guide and conservative ESM TypeScript declarations.
+The six DotNetDoc packages are available on npm as `1.0.1`. This maintenance
+release fixes static ASP.NET Minimal API route groups and adds verified explicit
+`<inheritdoc/>` summary inheritance for native C# and compiler XML. Each package
+ships an API reference, migration guide and ESM TypeScript declarations.
 
-中文：六包 1.0.1 维护发行候选含静态路由分组与显式摘要继承。安装前可查询 npm 目标版本。安装时应核验实际registry版本，
-按包内API/迁移指南处理精确新旧身份；类型不替代schema、公开权限和源码精度校验。
+中文：六个 DotNetDoc 包已发行 1.0.1，修复 ASP.NET Minimal API 的静态分组路由，并在原生 C# 和编译器 XML 中支持显式摘要继承。
+
+```sh
+npm install --save-dev @hia-doc/dotnetdoc-runner@1.0.1
+```
 
 | Package | Purpose |
 | --- | --- |
@@ -35,7 +39,7 @@ Package references: [spec](packages/dotnetdoc-spec/API.md),
 
 `npm run check:release-plan` verifies the local six-package inventory without
 network access. `release-plan.json` currently marks `local-candidate`;
-registry prepublication checks and the manual publisher reject this state.
+the published cohort and its verified artifact are recorded in [the release notes](release/README.md).
 Passing source tests does not change publication readiness automatically.
 
 ## Contracts and Compatibility

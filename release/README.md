@@ -7,3 +7,9 @@ This preflight binds the six verified npm tarballs and both existing distributio
 选择 maintenance-publish 时，先核原归档与当前标签，再逐波更新 latest。逐波公开字节、出处、签名和干净安装全部通过后才会继续。
 
 The authorized maintenance-publish entry updates latest in dependency order. Each wave must pass public byte and provenance checks, a clean install and cryptographic signature verification before any later writes.
+
+## Published on npm
+
+2026-12-14，六包按五波发行，原归档、可信出处、签名及逐波安装通过。latest 指向 1.0.1，next 保持 1.0.0-rc.2。 [发行写入](https://github.com/mandolin/hia-dotnetdoc/actions/runs/49152125898) · [五波最终核验](https://github.com/mandolin/hia-dotnetdoc/actions/runs/49153632069)
+
+The six packages were published in five verified waves. The approved release is closed. No further writes are authorized by this batch.

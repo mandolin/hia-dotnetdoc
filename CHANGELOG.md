@@ -1,6 +1,6 @@
 # 变更日志 / Changelog
 
-## 1.0.1 maintenance candidate
+## 1.0.1
 
 - 修复 ASP.NET Minimal API 的静态嵌套及链式分组路径。无法静态解析的前缀报告诊断，不输出推测端点。
 - Composes statically known nested and chained ASP.NET Minimal API routes and reports a diagnostic for unresolved prefixes without inventing endpoints.

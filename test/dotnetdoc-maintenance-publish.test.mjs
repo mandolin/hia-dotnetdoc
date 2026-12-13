@@ -14,10 +14,12 @@ const item = plan.packages[0];
 
 /** @lang zh-CN 正式写入需固定摘要的独立授权和精确调度确认。 @lang en Require a digest-bound approval and exact dispatch confirmation for any write. */
 it("requires the bound approval and an exact confirmation", () => {
-  authorize(plan, approval, digest, confirmation);
+  assert.throws(() => authorize(plan, approval, digest, confirmation));
+  const approvedFixture = { ...approval, publicationApproved: true };
+  authorize(plan, approvedFixture, digest, confirmation);
   assert.throws(() => authorize(plan, { ...approval, publicationApproved: false }, digest, confirmation));
-  assert.throws(() => authorize(plan, approval, "0".repeat(64), confirmation));
-  assert.throws(() => authorize(plan, approval, digest, "publish via next"));
+  assert.throws(() => authorize(plan, approvedFixture, "0".repeat(64), confirmation));
+  assert.throws(() => authorize(plan, approvedFixture, digest, "publish via next"));
 });
 /** @lang zh-CN 任何目标冲突或历史标签、摘要漂移都会停止续跑。 @lang en Any occupied version mismatch or baseline drift prevents resuming. */
 it("reconciles only the exact published package and original next tag", () => {
