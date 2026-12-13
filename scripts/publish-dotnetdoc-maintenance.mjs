@@ -29,11 +29,18 @@ export function authorize(plan, approval, planSha256, confirmation) {
 }
 
 /** @lang zh-CN 匿名读取公开 Registry，限制源站、超时及重定向。 @lang en Read public registry bytes anonymously with bounded requests and no redirects. */
-async function readRegistry(url, accept = "application/json") {
+async function readRegistry(url, accept = "application/json", attempts = 1) {
   assert.equal(new URL(url).origin, registry);
-  const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(25_000), headers: { Accept: accept, "Cache-Control": "no-cache" } });
-  assert.equal(response.status, 200, "Registry could not confirm " + new URL(url).pathname);
-  return Buffer.from(await response.arrayBuffer());
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(25_000), headers: { Accept: accept, "Cache-Control": "no-cache" } });
+    if (response.status === 200) return Buffer.from(await response.arrayBuffer());
+    await response.body?.cancel();
+    // <lang><zh-CN>只有可延迟传播的出处读取允许重试，权限与内容错误立即失败。</zh-CN><en>Only an eventually visible provenance read is retried; permission and integrity failures stop immediately.</en></lang>
+    if (attempt === attempts || ![404, 429, 502, 503, 504].includes(response.status)) {
+      assert.equal(response.status, 200, "Registry could not confirm " + new URL(url).pathname);
+    }
+    await sleep(10_000);
+  }
 }
 
 /** @lang zh-CN 读取候选或已发布状态。已有版本仅在内容和原标签语义精确匹配时可续跑。 @lang en Read pending or published state; resume an occupied version only when bytes and original tag semantics match. */
@@ -78,7 +85,7 @@ async function verifyPublished(item, version, dist, expectedCommit) {
   // <lang><zh-CN>校验签署陈述的语义。签名链由每波的 npm audit signatures 校验。</zh-CN><en>Verify signed statement semantics; npm audit signatures verifies the signature chain in each wave.</en></lang>
   const url = new URL(dist.attestations.url);
   assert(url.pathname.startsWith("/-/npm/v1/attestations/") && !url.search && !url.hash);
-  const bytes = await readRegistry(url.href);
+  const bytes = await readRegistry(url.href, "application/json", 19);
   const entry = JSON.parse(bytes).attestations.find(row => row.predicateType === "https://slsa.dev/provenance/v1");
   const statement = JSON.parse(Buffer.from(entry.bundle.dsseEnvelope.payload, "base64"));
   assert.equal(statement.predicateType, "https://slsa.dev/provenance/v1");

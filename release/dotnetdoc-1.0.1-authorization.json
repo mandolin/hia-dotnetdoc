@@ -3,5 +3,12 @@
   "tag": "latest",
   "planSha256": "07fee25216cd59572ceeb5a874e2f96180b7dd6048625aea89a5bdb882b636c0",
   "publicationApproved": true,
-  "confirmedWrites": ["@hia-doc/dotnetdoc-spec"]
+  "confirmedWrites": [
+    "@hia-doc/dotnetdoc-spec",
+    "@hia-doc/dotnet-xml-doc-extractor",
+    "@hia-doc/dotnetdoc-adapter",
+    "@hia-doc/dotnet-source-extractor",
+    "@hia-doc/dotnetdoc-runner",
+    "@hia-doc/dotnetdoc-producer"
+  ]
 }
