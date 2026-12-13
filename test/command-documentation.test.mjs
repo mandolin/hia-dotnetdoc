@@ -168,7 +168,7 @@ for (const [args, code, expected] of [
     0,
     "HIA-Documentation-Sys · hia-dotnetdoc",
   ],
-  [["--version"], 0, "1.0.0"],
+  [["--version"], 0, "1.0.1"],
   [["--help", "--version"], 0, "HIA-Documentation-Sys · hia-dotnetdoc"],
   [
     ["--version", "--unknown-command-option"],
@@ -359,7 +359,7 @@ for (const name of ["hia-dotnetdoc", "dotnetdoc"]) {
           result.stderr,
           "DotNetDoc failed: request or input could not be processed.\n",
         );
-      else if (args[0] === "--version") assert.equal(result.stdout, "1.0.0\n");
+      else if (args[0] === "--version") assert.equal(result.stdout, "1.0.1\n");
       else
         assert.equal(
           result.stdout,

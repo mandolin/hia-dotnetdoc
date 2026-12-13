@@ -2,9 +2,9 @@
   "coreContractVersion": "1.0.0",
   "commandContractVersion": "0.1.0-draft",
   "outputs": {
-    "description.json": "bdd223b11341913fbd51867c38bab534865fcc2a85fe163e69ce160efb5a49b0",
-    "observations.json": "e09ffdde831456bc3731729d73493854c6fc4e1e25202ce7b9efe4adeed8080a",
-    "document.hia.json": "b2c56b36e7755effa92b7e390c5c9868ca3fc5aa835bfbb0c96cfd1389a07432",
+    "description.json": "4b4e2b97c3db0c4c05559994eb146cb56caa3c376ac7c9c4ff808211dd6fde62",
+    "observations.json": "40d829e20c76073fc0d85b957e4cf71f52ac3d1db73082ca036151496b7d153b",
+    "document.hia.json": "044c33f35ad816c838c22b9ff4dd26e2949696bdca3ef0bc4c37d65c28db943b",
     "command.schema.json": "c291f19d9bdbbd61db167edb9d268af83e7f36ec320263b13e211c798db70c32",
     "document.schema.json": "404d90c3bd2b2b90e4723767c75c3a3bf8e713786a81c9583f7c93f5f4938895",
     "help.mjs": "f614793b1fef696c10bcde356bdc5093526c7487cda7903c20a79274d88bc59b"

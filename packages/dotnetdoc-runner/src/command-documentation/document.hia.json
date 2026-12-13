@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "id": "command-documentation:[\"@hia-doc/dotnetdoc-runner\",\"1.0.0\"]",
+  "id": "command-documentation:[\"@hia-doc/dotnetdoc-runner\",\"1.0.1\"]",
   "title": "@hia-doc/dotnetdoc-runner 命令参考 / Command reference",
   "defaultLocale": "zh-CN",
   "locales": [
@@ -1389,7 +1389,7 @@
         "contractVersion": "0.1.0-draft",
         "owner": {
           "packageName": "@hia-doc/dotnetdoc-runner",
-          "packageVersion": "1.0.0"
+          "packageVersion": "1.0.1"
         },
         "sources": [
           {
@@ -1407,7 +1407,7 @@
           {
             "id": "src/metadata.mjs",
             "path": "src/metadata.mjs",
-            "sha256": "6d27ddcfccfdac5e941cf983645b5fac76114383d5df566edbcec999eda37bfb",
+            "sha256": "f1b033556d32c951b078399b1e11b92c9147271b84387be17acd6573a38c54f6",
             "language": "javascript"
           },
           {
@@ -1443,13 +1443,13 @@
           {
             "id": "README.md",
             "path": "README.md",
-            "sha256": "c62a8f8515e753d331822330cad02a4d5fcc968251800b0156b2f9a9d641ccd6",
+            "sha256": "b2373b636af43bb55b40f3c13b5c2d7a9adce992a3f27daf8f4bfe24687b82bb",
             "language": "markdown"
           },
           {
             "id": "package.json",
             "path": "package.json",
-            "sha256": "e265ac90f58a3709fac99382575c701a85988ebc8add2f65a69a88ec4aa755bd",
+            "sha256": "818d733c4362f63f42d88e94f560228125e9dba1c51114f590acc575d5070f53",
             "language": "json"
           }
         ],
@@ -1573,7 +1573,7 @@
             },
             "displayVersion": {
               "kind": "runner",
-              "value": "1.0.0"
+              "value": "1.0.1"
             },
             "parsing": {
               "helpOrder": "after-argument-validation",
@@ -3064,7 +3064,7 @@
             },
             "displayVersion": {
               "kind": "runner",
-              "value": "1.0.0"
+              "value": "1.0.1"
             },
             "parsing": {
               "helpOrder": "after-argument-validation",

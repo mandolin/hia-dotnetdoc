@@ -1,5 +1,14 @@
 # 变更日志 / Changelog
 
+## 1.0.1 maintenance candidate
+
+- 修复 ASP.NET Minimal API 的静态嵌套及链式分组路径。无法静态解析的前缀报告诊断，不输出推测端点。
+- Composes statically known nested and chained ASP.NET Minimal API routes and reports a diagnostic for unresolved prefixes without inventing endpoints.
+- 编译器 XML 和原生 C# 在可证明成员关系时解析显式 `<inheritdoc/>` 摘要，保留本地优先、双语、派生源码位置和供体出处。
+- Resolves explicit `<inheritdoc/>` summaries in compiler XML and native C# with verified member relationships, preserving local precedence, both languages, derived source locations and donor provenance.
+- 六包精确依赖统一到 1.0.1。配置、领域工件、共享生产者及文档源码映射继续沿既有版本，兼容旧输入。
+- Aligns six exact package dependencies at 1.0.1. Configuration, domain artifacts, the shared producer protocol and document source maps retain their existing versions and legacy consumers remain supported.
+
 ## Command documentation and bilingual help
 
 - Generate canonical 80/120-column help and standard documentation for both invocation names, preserving explicit alias identity.

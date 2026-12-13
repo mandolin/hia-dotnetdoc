@@ -4,14 +4,14 @@
     "sourceDigests": {
       "src/cli.mjs": "98bbcbfc17e37feee2e243690ace48fc0f77d1e7c3fdbe6c850e9da83a38d1d7",
       "src/command-content.mjs": "3c7282a7503da5b6c99f3785e6390636a8fc6be4b8c126f84201e94211e9db43",
-      "src/metadata.mjs": "6d27ddcfccfdac5e941cf983645b5fac76114383d5df566edbcec999eda37bfb",
+      "src/metadata.mjs": "f1b033556d32c951b078399b1e11b92c9147271b84387be17acd6573a38c54f6",
       "src/index.mjs": "2da75eb5b7fb16095a9d353d113948a9d727e5beb504650e2887100fe78c99e7",
       "src/schema.mjs": "fc58dc8eff5312ce359b1bcad5550fa10b59310768c30558b19888b2e0ff5699",
       "src/config-compatibility.mjs": "5d29bed6587ab1d2a430815e36264ed94e9332c38acbc002ae2437b7bdab79d6",
       "src/schemas/dotnetdoc-config-0.1.0-draft.schema.json": "1b97dc60616d2ea2c1215c1dcc04a6e9e396abcfc5d11f5cff6bae1e8559c0bf",
       "src/schemas/dotnetdoc-config-1.0.0.schema.json": "2518b2807e9f5703526e8c32cd49826dd1adf50cbf7006ee323b40067d92019d",
-      "README.md": "c62a8f8515e753d331822330cad02a4d5fcc968251800b0156b2f9a9d641ccd6",
-      "package.json": "e265ac90f58a3709fac99382575c701a85988ebc8add2f65a69a88ec4aa755bd"
+      "README.md": "b2373b636af43bb55b40f3c13b5c2d7a9adce992a3f27daf8f4bfe24687b82bb",
+      "package.json": "818d733c4362f63f42d88e94f560228125e9dba1c51114f590acc575d5070f53"
     },
     "options": [
       {
@@ -55,14 +55,14 @@
     "sourceDigests": {
       "src/cli.mjs": "98bbcbfc17e37feee2e243690ace48fc0f77d1e7c3fdbe6c850e9da83a38d1d7",
       "src/command-content.mjs": "3c7282a7503da5b6c99f3785e6390636a8fc6be4b8c126f84201e94211e9db43",
-      "src/metadata.mjs": "6d27ddcfccfdac5e941cf983645b5fac76114383d5df566edbcec999eda37bfb",
+      "src/metadata.mjs": "f1b033556d32c951b078399b1e11b92c9147271b84387be17acd6573a38c54f6",
       "src/index.mjs": "2da75eb5b7fb16095a9d353d113948a9d727e5beb504650e2887100fe78c99e7",
       "src/schema.mjs": "fc58dc8eff5312ce359b1bcad5550fa10b59310768c30558b19888b2e0ff5699",
       "src/config-compatibility.mjs": "5d29bed6587ab1d2a430815e36264ed94e9332c38acbc002ae2437b7bdab79d6",
       "src/schemas/dotnetdoc-config-0.1.0-draft.schema.json": "1b97dc60616d2ea2c1215c1dcc04a6e9e396abcfc5d11f5cff6bae1e8559c0bf",
       "src/schemas/dotnetdoc-config-1.0.0.schema.json": "2518b2807e9f5703526e8c32cd49826dd1adf50cbf7006ee323b40067d92019d",
-      "README.md": "c62a8f8515e753d331822330cad02a4d5fcc968251800b0156b2f9a9d641ccd6",
-      "package.json": "e265ac90f58a3709fac99382575c701a85988ebc8add2f65a69a88ec4aa755bd"
+      "README.md": "b2373b636af43bb55b40f3c13b5c2d7a9adce992a3f27daf8f4bfe24687b82bb",
+      "package.json": "818d733c4362f63f42d88e94f560228125e9dba1c51114f590acc575d5070f53"
     },
     "options": [
       {

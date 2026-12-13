@@ -10,11 +10,11 @@ richer source-linkage.
 
 ## Packages
 
-The six packages have coordinated `1.0.0` source candidates. This is an unreleased
+The six packages form the coordinated `1.0.1` maintenance candidate. This is an unreleased
 source line; verify registry availability separately. Each package ships an API
 reference, migration guide and conservative ESM TypeScript declarations.
 
-中文：六包源码候选协调到1.0.0，尚未执行npm发布。安装时应核验实际registry版本，
+中文：六包 1.0.1 维护发行候选含静态路由分组与显式摘要继承。安装前可查询 npm 目标版本。安装时应核验实际registry版本，
 按包内API/迁移指南处理精确新旧身份；类型不替代schema、公开权限和源码精度校验。
 
 | Package | Purpose |

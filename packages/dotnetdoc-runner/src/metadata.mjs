@@ -16,4 +16,4 @@ export const DOTNETDOC_OUTPUT_KINDS = Object.freeze(["dotnetdoc-extraction", "hi
  * @lang zh-CN DotNetDoc runner/producer公开包版本，与领域工件、配置及主SDK各自身份分开。
  * @lang en Public DotNetDoc runner/producer package version, independent from domain-artifact, config and main SDK identities.
  */
-export const DOTNETDOC_RUNNER_VERSION = "1.0.0";
+export const DOTNETDOC_RUNNER_VERSION = "1.0.1";

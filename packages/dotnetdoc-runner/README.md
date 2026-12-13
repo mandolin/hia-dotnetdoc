@@ -165,7 +165,7 @@ Read `document.metadata.sourceLocationResolution` for coverage counts and refere
 
 ## API and migration
 
-See the [API reference](API.md), [migration guide](MIGRATION.md), and bundled ESM declarations for 1.0.0.
+See the [API reference](API.md), [migration guide](MIGRATION.md), and bundled ESM declarations.
 
 中文：API、精确新旧读取和迁移规则随包提供；类型不替代运行时校验或公开权限。
 
@@ -216,9 +216,9 @@ English. Both commands write artifacts and a result manifest, may replace old fi
 
 ### Installation and version routing
 
-中文。本页为1.0.0源码候选。候选归档须与配套内部依赖一起安装，离线安装另需第三方依赖缓存。注册表路线先用 `npm view @hia-doc/dotnetdoc-runner@1.0.0 version` 并核配套版本，再安装。`npm list @hia-doc/dotnetdoc-runner --depth=0` 核本地包。旧0.1.x快速指南及draft配置按旧包阅读，新配置身份1.0.0与源码地图等产物身份独立。
+中文。本页对应六包 1.0.1 维护发行候选。候选归档须与配套内部依赖一起安装，离线安装另需第三方依赖缓存。注册表路线先用 `npm view @hia-doc/dotnetdoc-runner@1.0.1 version` 并核配套版本，再安装。`npm list @hia-doc/dotnetdoc-runner --depth=0` 核本地包。旧0.1.x快速指南及draft配置按旧包阅读，新配置身份1.0.0与源码地图等产物身份独立。
 
-English. This is the 1.0.0 source candidate. Install its archive with matching internal dependencies and prepare a third-party cache for offline installs. For registry installation, check `npm view @hia-doc/dotnetdoc-runner@1.0.0 version` and matching dependencies first. Use `npm list @hia-doc/dotnetdoc-runner --depth=0` for the installed package. Older 0.1.x quickstarts and draft configs retain their scope. Current config identity 1.0.0 is independent from source-map and other artifact versions.
+English. This page covers the coordinated 1.0.1 maintenance candidate. Install its archive with matching internal dependencies and prepare a third-party cache for offline installs. For registry installation, check `npm view @hia-doc/dotnetdoc-runner@1.0.1 version` and matching dependencies first. Use `npm list @hia-doc/dotnetdoc-runner --depth=0` for the installed package. Older 0.1.x quickstarts and draft configs retain their scope. Current config identity 1.0.0 is independent from source-map and other artifact versions.
 
 ## Generated command documentation and help
 

@@ -15,7 +15,7 @@ const { loadReleasePackages } = require('./release-packages.cjs');
  */
 function validateReleasePlan(plan, packages, publicationReady = false) {
   // <lang><zh-CN>清单不能增减、重复或错配包；候选计数不能替代实际完整身份。</zh-CN><en>The inventory may not add, omit, duplicate or mismatch packages; a candidate count cannot replace complete identities.</en></lang>
-  assert.equal(plan.version, '1.0.0');
+  assert.equal(plan.version, '1.0.1');
   assert.ok(['local-candidate', 'publication-ready'].includes(plan.status));
   assert.equal(plan.publishedToNpm, false);
   assert.equal(packages.length, 6);

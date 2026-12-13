@@ -1,6 +1,6 @@
 {
   "name": "@hia-doc/dotnetdoc-producer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Documentation producer adapter for DotNetDoc.",
   "type": "module",
   "license": "MIT",
@@ -40,7 +40,7 @@
     "MIGRATION.md"
   ],
   "dependencies": {
-    "@hia-doc/dotnetdoc-runner": "1.0.0"
+    "@hia-doc/dotnetdoc-runner": "1.0.1"
   },
   "types": "./src/index.d.mts"
 }

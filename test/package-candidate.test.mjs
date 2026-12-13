@@ -15,10 +15,10 @@ for (const name of packages) {
   it(`${name} has coordinated candidate metadata and permanent dependencies`, async () => {
     // <lang><zh-CN>只读真实包清单，精确版本和provenance必须同时成立。</zh-CN><en>Read the real manifest; exact versions and provenance must both hold.</en></lang>
     const manifest = JSON.parse(await readFile(new URL(`packages/${name}/package.json`, root), 'utf8'));
-    assert.equal(manifest.version, '1.0.0');
+    assert.equal(manifest.version, '1.0.1');
     assert.equal(manifest.publishConfig.provenance, true);
     for (const [dependency, version] of Object.entries(manifest.dependencies ?? {})) {
-      if (dependency.startsWith('@hia-doc/')) assert.equal(version, '1.0.0');
+      if (dependency.startsWith('@hia-doc/')) assert.equal(version, '1.0.1');
     }
   });
   it(`${name} exposes an ESM declaration and documents every runtime root export`, async () => {
@@ -55,7 +55,7 @@ for (const name of packages) {
 it('marks source candidates separately from actual npm publication', async () => {
   // <lang><zh-CN>发行清单仅描述本地候选，不能将源码版本号当已发布证据。</zh-CN><en>The release inventory describes local candidates, never treating source versions as publication evidence.</en></lang>
   const plan = JSON.parse(await readFile(new URL('release-plan.json', root), 'utf8'));
-  assert.equal(plan.version, '1.0.0');
+  assert.equal(plan.version, '1.0.1');
   assert.equal(plan.status, 'local-candidate');
   assert.equal(plan.publishedToNpm, false);
   assert.deepEqual(plan.packages.map(item => item.name), packages.map(name => `@hia-doc/${name}`));
@@ -76,10 +76,10 @@ it('uses actual candidate package provenance independently from domain versions'
   const xml = await import(new URL('packages/dotnet-xml-doc-extractor/src/index.mjs', root));
   const runner = await import(new URL('packages/dotnetdoc-runner/src/index.mjs', root));
   const producer = await import(new URL('packages/dotnetdoc-producer/src/index.mjs', root));
-  assert.equal(xml.extractDotnetXmlDocs('<doc><members><member name="T:Sample.Widget"><summary>Widget.</summary></member></members></doc>').producer.version, '1.0.0');
-  assert.equal(runner.classifyDotnetBuildDiagnostics([]).producer.version, '1.0.0');
+  assert.equal(xml.extractDotnetXmlDocs('<doc><members><member name="T:Sample.Widget"><summary>Widget.</summary></member></members></doc>').producer.version, '1.0.1');
+  assert.equal(runner.classifyDotnetBuildDiagnostics([]).producer.version, '1.0.1');
   assert.equal(runner.DOTNETDOC_DOC_SOURCE_MAP_CONTRACT_VERSION, '1.1.0');
-  assert.equal(producer.dotnetdocProducerDescriptor.version, '1.0.0');
+  assert.equal(producer.dotnetdocProducerDescriptor.version, '1.0.1');
   assert.equal(producer.default, producer.dotnetdocProducer);
 });
 
@@ -87,7 +87,7 @@ it('reports the candidate version from the real CLI', () => {
   // <lang><zh-CN>直接执行随包CLI入口，不通过替身或读取常量冒充运行。</zh-CN><en>Execute the shipped CLI entry directly instead of substituting a mock or merely reading a constant.</en></lang>
   const result = spawnSync(process.execPath, ['packages/dotnetdoc-runner/src/cli.mjs', '--version'], { cwd: fileURLToPath(root), encoding: 'utf8' });
   assert.equal(result.status, 0);
-  assert.equal(result.stdout.trim(), '1.0.0');
+  assert.equal(result.stdout.trim(), '1.0.1');
 });
 
 it('rejects stale, duplicated or falsely ready release inventories', async () => {
@@ -117,7 +117,7 @@ it('resolves every actual release package at its candidate version without publi
   for (const name of packages) {
     const result = spawnSync(process.execPath, ['scripts/resolve-release-package.cjs', `@hia-doc/${name}`], { cwd: fileURLToPath(root), encoding: 'utf8' });
     assert.equal(result.status, 0);
-    assert.equal(JSON.parse(result.stdout).package_version, '1.0.0');
+    assert.equal(JSON.parse(result.stdout).package_version, '1.0.1');
   }
 });
 

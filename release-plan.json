@@ -1,38 +1,38 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "status": "local-candidate",
   "publishedToNpm": false,
-  "description": "中文：六包源码候选，未执行npm发布。 English: Six-package source candidate; npm publishing has not been executed.",
+  "description": "中文：六包 1.0.1 维护发行候选，包含静态路由分组与显式摘要继承。 English: Six-package 1.0.1 maintenance candidate with static route groups and explicit summary inheritance.",
   "packages": [
     {
       "name": "@hia-doc/dotnetdoc-spec",
       "directory": "packages/dotnetdoc-spec",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "@hia-doc/dotnet-xml-doc-extractor",
       "directory": "packages/dotnet-xml-doc-extractor",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "@hia-doc/dotnet-source-extractor",
       "directory": "packages/dotnet-source-extractor",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "@hia-doc/dotnetdoc-adapter",
       "directory": "packages/dotnetdoc-adapter",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "@hia-doc/dotnetdoc-runner",
       "directory": "packages/dotnetdoc-runner",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "@hia-doc/dotnetdoc-producer",
       "directory": "packages/dotnetdoc-producer",
-      "version": "1.0.0"
+      "version": "1.0.1"
     }
   ]
 }

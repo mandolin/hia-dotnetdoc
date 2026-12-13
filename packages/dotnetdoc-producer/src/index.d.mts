@@ -8,7 +8,7 @@ import type { DotnetDocContext, DotnetDocResult } from '@hia-doc/dotnetdoc-runne
  * @lang zh-CN SDK1.0.0描述符；数组保留现有可变性，根对象为只读，不支持watch/incremental。
  * @lang en SDK 1.0.0 descriptor with existing mutable arrays and a readonly root, without watch/incremental support.
  */
-export const dotnetdocProducerDescriptor: Readonly<{ contract: 'documentation-producer'; contractVersion: '1.0.0'; id: 'dotnetdoc'; version: '1.0.0'; displayName: 'DotNetDoc'; inputKinds: string[]; outputKinds: string[]; capabilities: { sourceLinkage: true; incremental: false; watch: false } }>;
+export const dotnetdocProducerDescriptor: Readonly<{ contract: 'documentation-producer'; contractVersion: '1.0.0'; id: 'dotnetdoc'; version: '1.0.1'; displayName: 'DotNetDoc'; inputKinds: string[]; outputKinds: string[]; capabilities: { sourceLinkage: true; incremental: false; watch: false } }>;
 /**
  * @lang zh-CN 请求由runner实际校验；写配置输出及helper缓存，非法请求/工具/I/O可reject，部分输入失败返回partial/failed。
  * @lang en The runner validates requests, writes configured outputs/helper caches, may reject invalid requests/tool/I/O failures, and returns partial/failed for individual input failures.

@@ -19,7 +19,7 @@ for (const token of ["## Command reference", "### Config and direct modes", "###
  * @lang zh-CN 本轮六包必须共享的精确本地发布候选版本。
  * @lang en Exact local release-candidate version shared by all six packages in this train.
  */
-const releaseVersion = "1.0.0";
+const releaseVersion = "1.0.1";
 /**
  * @lang zh-CN 必须从可发布文件中清除的上一条 exact internal dependency line。
  * @lang en Previous exact internal dependency line that must be absent from release-bearing files.
@@ -50,6 +50,7 @@ const packages = [
       "src/index.mjs",
       // <lang><zh-CN>SDK策略是安装后helper运行的必要文件，必须进入真实归档闭包。</zh-CN><en>The SDK policy is required for the installed helper and must be part of the actual archive closure.</en></lang>
       "global.json",
+      "src/minimal-api-routes.mjs",
       "tools/DotNetDoc.RoslynSourceExtractor/DotNetDoc.RoslynSourceExtractor.csproj",
       "tools/DotNetDoc.RoslynSourceExtractor/Program.cs"
     ],
@@ -59,7 +60,7 @@ const packages = [
     name: "@hia-doc/dotnetdoc-adapter",
     directory: "packages/dotnetdoc-adapter",
     internalDependencies: ["@hia-doc/dotnetdoc-spec"],
-    requiredFiles: ["package.json", "README.md", "LICENSE", "src/index.mjs", "src/signature.mjs"]
+    requiredFiles: ["package.json", "README.md", "LICENSE", "src/index.mjs", "src/signature.mjs", "src/inherited-summary.mjs"]
   },
   {
     name: "@hia-doc/dotnetdoc-runner",

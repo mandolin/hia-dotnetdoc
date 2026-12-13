@@ -65,7 +65,7 @@ export const DOTNETDOC_OUTPUT_KINDS: readonly ["dotnetdoc-extraction","hia-docum
  * @lang zh-CN 独立的精确版本身份，不用于推断其它契约版本（DOTNETDOC_RUNNER_VERSION）。
  * @lang en Exact DOTNETDOC_RUNNER_VERSION registry value, independent from other version, authority and precision decisions.
  */
-export const DOTNETDOC_RUNNER_VERSION: "1.0.0";
+export const DOTNETDOC_RUNNER_VERSION: "1.0.1";
 /**
  * @lang zh-CN 显式请求执行；默认cwd/dist目录，写结果/关系默认true、地图false；读输入/写输出与helper缓存；前置拒绝/I/O可reject，单项错误归partial/failed。
  * @lang en Executes explicit requests with cwd/dist defaults, result/relation writes true and maps false; reads inputs and writes outputs/helper caches, may reject preflight/I/O errors, and reports per-input failures as partial/failed.
